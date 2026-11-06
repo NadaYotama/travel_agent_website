@@ -4,7 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Dipakai untuk membuat dan memperbarui paket wisata (beserta itinerary, foto, dan layanan vendor). */
+/** Dipakai untuk membuat dan memperbarui paket wisata beserta itinerary dan foto. */
 class TourPackageRequest extends FormRequest
 {
     public function authorize(): bool
@@ -33,9 +33,6 @@ class TourPackageRequest extends FormRequest
             'itineraries'               => ['nullable', 'array'],
             'itineraries.*.title'       => ['required', 'string', 'max:255'],
             'itineraries.*.description' => ['nullable', 'string'],
-
-            'vendor_service_ids'        => ['nullable', 'array'],
-            'vendor_service_ids.*'      => ['integer', 'exists:vendor_services,id'],
 
             'images'                    => ['nullable', 'array', 'max:8'],
             'images.*'                  => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

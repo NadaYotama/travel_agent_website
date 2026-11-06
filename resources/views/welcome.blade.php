@@ -249,8 +249,8 @@
                 <dd class="mt-1 text-white/75">Jadwal, lokasi, dan waktu bebas bisa dibaca sebelum Anda membayar.</dd>
             </div>
             <div>
-                <dt class="font-display text-lg font-bold text-[var(--sun)]">Mitra hotel dan transport terverifikasi</dt>
-                <dd class="mt-1 text-white/75">Setiap vendor kami seleksi dan kami tinjau secara berkala.</dd>
+                <dt class="font-display text-lg font-bold text-[var(--sun)]">Paket wisata terpercaya</dt>
+                <dd class="mt-1 text-white/75">Informasi paket dan layanan yang termasuk dijelaskan secara transparan.</dd>
             </div>
             <div>
                 <dt class="font-display text-lg font-bold text-[var(--sun)]">Agen yang bisa dihubungi</dt>
@@ -265,21 +265,25 @@
     <h2 class="font-display text-4xl font-bold">Cerita dari pelanggan</h2>
 
     <div class="mt-12 grid gap-6 md:grid-cols-3">
-        @foreach ([
-            ['Rina A.',  'Bali Timur 4D3N',  'Jadwalnya rapi dan pemandunya sabar. Orang tua saya ikut dan tidak kelelahan.'],
-            ['Dimas P.', 'Labuan Bajo 3D2N', 'Pesan lewat web, bayar, dan voucher masuk email di hari yang sama.'],
-            ['Salsa M.', 'Kyoto & Osaka',     'Tiap hari ada rencana cadangan kalau hujan. Itu sangat membantu.'],
-        ] as [$name, $trip, $quote])
+        @forelse ($latestReviews as $review)
             <figure class="rounded-3xl border border-slate-200 p-7">
-                <div class="flex gap-0.5 text-[var(--sun)]" aria-label="Rating 5 dari 5">
-                    @for ($s = 0; $s < 5; $s++)
-                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.8 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>
+                <div class="flex gap-0.5 text-[var(--sun)]" aria-label="Rating {{ $review->rating }} dari 5">
+                    @for ($star = 1; $star <= 5; $star++)
+                        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="{{ $star <= $review->rating ? 'currentColor' : 'none' }}" stroke="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.8 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>
                     @endfor
                 </div>
-                <blockquote class="mt-4 text-slate-700">{{ $quote }}</blockquote>
-                <figcaption class="mt-5 text-sm"><span class="font-semibold">{{ $name }}</span>, <span class="text-slate-500">{{ $trip }}</span></figcaption>
+                @if ($review->comment)
+                    <blockquote class="mt-4 text-slate-700">{{ $review->comment }}</blockquote>
+                @endif
+                <figcaption class="mt-5 text-sm">
+                    <span class="font-semibold">{{ $review->user->name }}</span>,
+                    <span class="text-slate-500">{{ $review->tourPackage->title }}</span>
+                    <span class="mt-1 block text-xs text-slate-400">Diperbarui {{ $review->updated_at->diffForHumans() }}</span>
+                </figcaption>
             </figure>
-        @endforeach
+        @empty
+            <p class="text-slate-600 md:col-span-3">Belum ada ulasan traveler. Ulasan akan tampil di sini setelah pelanggan membagikan pengalamannya.</p>
+        @endforelse
     </div>
 </section>
 

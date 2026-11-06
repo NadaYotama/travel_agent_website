@@ -25,7 +25,6 @@
                                 <th>Metode Bayar</th>
                                 <th>Jumlah Tagihan</th>
                                 <th>Waktu Bayar</th>
-                                <th class="text-center">Bukti Transfer</th>
                                 <th class="text-center">Status</th>
                                 <th class="text-center">Refund</th>
                                 <th class="text-center" style="min-width: 280px;">Aksi</th>
@@ -58,15 +57,6 @@
                                         {{ $p->paid_at ? $p->paid_at->format('d/m/Y H:i') : '-' }}
                                     </td>
                                     <td class="text-center align-middle">
-                                        @if($p->proof)
-                                            <a href="{{ Storage::url($p->proof) }}" target="_blank" class="btn btn-outline-info btn-sm">
-                                                <i class="mdi mdi-image m-r-5"></i> Lihat Bukti
-                                            </a>
-                                        @else
-                                            <span class="text-muted font-12">Belum ada</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-center align-middle">
                                         @if($pStatus === 'paid' || $pStatus === 'verified' || $pStatus === 'success')
                                             <span class="badge badge-success p-2">Lunas / Diverifikasi</span>
                                         @elseif($pStatus === 'pending')
@@ -81,9 +71,19 @@
                                         @if($p->refund_status === \App\Enums\RefundStatus::REQUESTED->value)
                                             <span class="badge badge-warning text-dark p-2">Menunggu diproses</span>
                                             <p class="mt-2 mb-1 text-left font-12">{{ $p->refund_reason }}</p>
+                                            @if($p->refund_proof_path)
+                                                <a href="{{ route('admin.payments.refund-proof', $p) }}" target="_blank" rel="noopener" class="btn btn-outline-info btn-sm mt-2">
+                                                    <i class="mdi mdi-file-image m-r-5"></i> Bukti dari user
+                                                </a>
+                                            @endif
                                         @elseif($p->refund_status === \App\Enums\RefundStatus::PROCESSED->value)
                                             <span class="badge badge-success p-2">Diproses</span>
                                             <p class="mt-1 mb-0 font-12">{{ $p->refund_note }}</p>
+                                            @if($p->refund_proof_path)
+                                                <a href="{{ route('admin.payments.refund-proof', $p) }}" target="_blank" rel="noopener" class="btn btn-outline-info btn-sm mt-2">
+                                                    <i class="mdi mdi-file-image m-r-5"></i> Lihat bukti transfer user
+                                                </a>
+                                            @endif
                                         @elseif($p->refund_status === \App\Enums\RefundStatus::REJECTED->value)
                                             <span class="badge badge-danger p-2">Ditolak</span>
                                             <p class="mt-1 mb-0 font-12">{{ $p->refund_note }}</p>
@@ -141,7 +141,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="text-center py-5">
+                                    <td colspan="9" class="text-center py-5">
                                         <div class="text-muted">
                                             <i class="mdi mdi-credit-card-off font-48 d-block mb-2 text-warning"></i>
                                             <h5>Belum ada transaksi pembayaran</h5>

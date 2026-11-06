@@ -1,21 +1,9 @@
 @extends('layouts.manager')
 
-@section('title', 'Laporan Manager')
-@section('header', 'Laporan Manager')
+@section('title', 'Laporan Keuangan')
+@section('header', 'Laporan Keuangan')
 
 @section('content')
-<!-- <div class="card bg-dark text-white m-b-20">
-    <div class="card-body d-flex flex-wrap align-items-center"> -->
-        <!-- <div>
-            <h3 class="card-title text-white font-weight-bold mb-1">{{ $vendor->company_name ?? 'Manager' }}</h3>
-            <p class="card-text text-muted mb-0">{{ $vendor->address ?? 'Laporan hanya mencakup layanan manager ini.' }}</p>
-        </div> -->
-        <!-- <a href="{{ route('manager.services.index') }}" class="ml-auto btn btn-outline-light m-t-10">
-            <i class="mdi mdi-hotel m-r-5"></i> Kelola Layanan
-        </a> -->
-    <!-- </div>
-</div> -->
-
 <div class="card bg-light m-b-20">
     <div class="card-body">
         <form action="{{ route('manager.dashboard') }}" method="GET" class="row align-items-end">
@@ -34,6 +22,9 @@
             </div>
             <div class="col-md-3 mb-2 text-md-right">
                 <small class="text-muted">Periode laporan: {{ $start->format('d M Y') }} – {{ $end->format('d M Y') }}</small>
+                <a href="{{ route('manager.dashboard', array_merge(request()->query(), ['export' => 'csv'])) }}" class="btn btn-success btn-sm m-t-5">
+                    <i class="mdi mdi-file-excel m-r-5"></i> Unduh CSV Keuangan
+                </a>
             </div>
         </form>
         @if ($errors->any())
@@ -47,14 +38,9 @@
         <div class="card card-hover"><div class="box bg-success text-center">
             <h1 class="font-light text-white"><i class="mdi mdi-currency-usd"></i></h1>
             <h4 class="text-white m-b-0 font-weight-bold">Rp {{ number_format($summary['revenue'], 0, ',', '.') }}</h4>
-            <h6 class="text-white">Pembayaran Terverifikasi</h6>
-        </div></div>
-    </div>
-    <div class="col-md-6 col-lg-3">
-        <div class="card card-hover"><div class="box bg-info text-center">
-            <h1 class="font-light text-white"><i class="mdi mdi-cash-multiple"></i></h1>
-            <h4 class="text-white m-b-0 font-weight-bold">Rp {{ number_format($summary['booking_sales'], 0, ',', '.') }}</h4>
-            <h6 class="text-white">Nilai Bruto Booking</h6>
+            <h6 class="text-white">Pendapatan Bersih</h6>
+            <small class="d-block text-white">Terverifikasi Rp {{ number_format($summary['gross_revenue'], 0, ',', '.') }}</small>
+            <small class="d-block text-white">Refund diproses Rp {{ number_format($summary['processed_refunds'], 0, ',', '.') }}</small>
         </div></div>
     </div>
     <div class="col-md-6 col-lg-3">
@@ -62,6 +48,7 @@
             <h1 class="font-light text-white"><i class="mdi mdi-receipt"></i></h1>
             <h4 class="text-white m-b-0 font-weight-bold">{{ $summary['bookings'] }}</h4>
             <h6 class="text-white">Booking Dibuat</h6>
+            <small class="d-block text-white">{{ $summary['cancelled_bookings'] }} dibatalkan</small>
         </div></div>
     </div>
     <div class="col-md-6 col-lg-3">
@@ -76,32 +63,33 @@
             <h1 class="font-light text-white"><i class="mdi mdi-credit-card-check"></i></h1>
             <h4 class="text-white m-b-0 font-weight-bold">{{ $summary['transactions'] }}</h4>
             <h6 class="text-white">Pembayaran Terverifikasi</h6>
+            <small class="d-block text-white">Refund menunggu Rp {{ number_format($summary['pending_refunds'], 0, ',', '.') }}</small>
         </div></div>
     </div>
 </div>
 
 <div class="alert alert-info">
-    <strong>Catatan:</strong> nilai pembayaran dan booking adalah nilai bruto seluruh booking paket yang menggunakan minimal satu layanan Anda. Ini bukan perhitungan laba atau bagian bersih manager.
+    <strong>Catatan:</strong> laporan ini mencakup seluruh transaksi. Pendapatan bersih dihitung dari pembayaran terverifikasi dikurangi refund yang sudah diproses; ini bukan perhitungan laba.
 </div>
 
 <div class="row">
     <div class="col-lg-7">
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title">Paket Terkait Berdasarkan Nilai Booking</h4>
+                <h4 class="card-title">Top 10 Paket Berdasarkan Pendapatan Bersih</h4>
                 <div class="table-responsive">
                     <table class="table table-hover table-striped">
-                        <thead class="thead-light"><tr><th>#</th><th>Paket</th><th>Jumlah Booking</th><th>Nilai Bruto</th></tr></thead>
+                        <thead class="thead-light"><tr><th>#</th><th>Paket</th><th>Jumlah Booking</th><th>Pendapatan Bersih</th></tr></thead>
                         <tbody>
                             @forelse($topPackages as $index => $package)
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
-                                    <td>{{ $package->tourPackage->title ?? '-' }}</td>
+                                    <td>{{ $package->title }}</td>
                                     <td>{{ $package->total_bookings }}</td>
                                     <td>Rp {{ number_format($package->total_sales, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada booking pada periode ini.</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada pembayaran terverifikasi pada periode ini.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -132,15 +120,20 @@
     <div class="col-lg-6">
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title">Tren Pembayaran Terverifikasi</h4>
+                <h4 class="card-title">Ringkasan Keuangan Harian</h4>
                 <div class="table-responsive">
                     <table class="table table-sm table-striped">
-                        <thead class="thead-light"><tr><th>Tanggal Pembayaran</th><th class="text-right">Total</th></tr></thead>
+                        <thead class="thead-light"><tr><th>Tanggal</th><th class="text-right">Terverifikasi</th><th class="text-right">Refund</th><th class="text-right">Bersih</th></tr></thead>
                         <tbody>
                             @forelse($dailyRevenue as $day)
-                                <tr><td>{{ \Illuminate\Support\Carbon::parse($day->date)->format('d M Y') }}</td><td class="text-right">Rp {{ number_format($day->total, 0, ',', '.') }}</td></tr>
+                                <tr>
+                                    <td>{{ \Illuminate\Support\Carbon::parse($day->date)->format('d M Y') }}</td>
+                                    <td class="text-right">Rp {{ number_format($day->total, 0, ',', '.') }}</td>
+                                    <td class="text-right">Rp {{ number_format($day->refunds, 0, ',', '.') }}</td>
+                                    <td class="text-right font-weight-bold">Rp {{ number_format($day->net, 0, ',', '.') }}</td>
+                                </tr>
                             @empty
-                                <tr><td colspan="2" class="text-center text-muted py-4">Belum ada pembayaran terverifikasi pada periode ini.</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted py-4">Belum ada transaksi keuangan pada periode ini.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -148,26 +141,7 @@
             </div>
         </div>
     </div>
-    <!-- <div class="col-lg-6">
-        <div class="card">
-            <div class="card-body">
-                <h4 class="card-title">Layanan Manager</h4>
-                <div class="table-responsive">
-                    <table class="table table-sm table-striped">
-                        <thead class="thead-light"><tr><th>Layanan</th><th>Jenis</th><th>Paket</th></tr></thead>
-                        <tbody>
-                            @forelse($services as $service)
-                                <tr><td>{{ $service->name }}</td><td>{{ $service->type_label }}</td><td>{{ $service->tour_packages_count }}</td></tr>
-                            @empty
-                                <tr><td colspan="3" class="text-center text-muted py-4">Belum ada layanan. <a href="{{ route('manager.services.create') }}">Tambah layanan</a></td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> -->
+</div>
 
 <div class="card">
     <div class="card-body">

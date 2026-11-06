@@ -12,4 +12,5 @@ Route::resource('bookings', Admin\BookingController::class)->only(['index', 'sho
 Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
 Route::patch('payments/{payment}/verify', [Admin\PaymentController::class, 'verify'])->name('payments.verify');
 Route::patch('payments/{payment}/refund', [Admin\PaymentController::class, 'updateRefund'])->name('payments.refund');
+Route::get('payments/{payment}/refund-proof', [Admin\PaymentController::class, 'refundProof'])->name('payments.refund-proof');
 Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');

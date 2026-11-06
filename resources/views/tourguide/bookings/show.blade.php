@@ -224,12 +224,24 @@
 
                 {{-- Selesaikan Booking jika sudah terkonfirmasi dan perjalanan usai --}}
                 @if($bStatus === 'confirmed')
-                    <form action="{{ route('tourguide.bookings.complete', $booking) }}" method="POST" class="m-b-10" onsubmit="return confirm('Tandai perjalanan ini telah selesai dilaksanakan?');">
-                        @csrf
-                        <button type="submit" class="btn btn-primary btn-block waves-effect waves-light">
-                            <i class="mdi mdi-flag-checkered m-r-5"></i> Tandai Perjalanan Selesai
-                        </button>
-                    </form>
+                    @php
+                        $journeyEndDate = $booking->tourPackage?->end_date;
+                        $journeyHasEnded = $journeyEndDate && $journeyEndDate->copy()->endOfDay()->isPast();
+                    @endphp
+                    @if($journeyHasEnded)
+                        <form action="{{ route('tourguide.bookings.complete', $booking) }}" method="POST" class="m-b-10" onsubmit="return confirm('Tandai perjalanan ini telah selesai dilaksanakan?');">
+                            @csrf
+                            <button type="submit" class="btn btn-primary btn-block waves-effect waves-light">
+                                <i class="mdi mdi-flag-checkered m-r-5"></i> Tandai Perjalanan Selesai
+                            </button>
+                        </form>
+                    @else
+                        <div class="alert alert-warning m-b-10">
+                            <i class="mdi mdi-clock-outline m-r-5"></i>
+                            Perjalanan hanya dapat ditandai selesai setelah tanggal akhir paket
+                            <strong>{{ $journeyEndDate?->format('d M Y') ?? 'ditentukan admin' }}</strong>.
+                        </div>
+                    @endif
                 @endif
 
                 {{-- Batalkan Booking jika belum selesai/batal --}}

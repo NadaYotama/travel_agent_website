@@ -28,7 +28,7 @@ class BookingController extends Controller
                 'user:id,name',
                 'tourPackage:id,title,start_date',
                 'agent:id,name',
-                'payments:id,booking_id,status',
+                'payments:id,booking_id,status,refund_status',
             ])
             ->when($scope === 'mine', fn ($q) => $q->where('agent_id', $request->user()->id))
             ->when($scope === 'unassigned', fn ($q) => $q->whereNull('agent_id'))
@@ -93,6 +93,8 @@ class BookingController extends Controller
             ->withExists([
                 'payments as has_verified_payment' => fn ($query) => $query
                     ->where('status', PaymentStatus::VERIFIED->value),
+                'payments as has_refund' => fn ($query) => $query
+                    ->whereNotNull('refund_status'),
             ])
             ->get(['id', 'status']);
 
@@ -101,6 +103,7 @@ class BookingController extends Controller
                 'id' => $booking->id,
                 'status' => $booking->status->value,
                 'is_paid' => (bool) $booking->has_verified_payment,
+                'has_refund' => (bool) $booking->has_refund,
             ])->values(),
             'sync_errors' => $syncErrors,
         ])->header('Cache-Control', 'private, no-store');
@@ -123,11 +126,15 @@ class BookingController extends Controller
         // Update atomik: hanya berhasil bila belum diambil tour guide lain.
         $claimed = Booking::whereKey($booking->id)
             ->whereNull('agent_id')
+            ->where('status', '!=', BookingStatus::CANCELLED->value)
+            ->whereDoesntHave('payments', fn ($query) => $query->whereNotNull('refund_status'))
             ->update(['agent_id' => $request->user()->id]);
 
         return back()->with(
             $claimed ? 'success' : 'error',
-            $claimed ? 'Booking berhasil Anda ambil.' : 'Booking ini sudah diambil tour guide lain.'
+            $claimed
+                ? 'Booking berhasil Anda ambil.'
+                : 'Booking ini sudah diambil, dibatalkan, atau sedang diproses refund.'
         );
     }
 
@@ -176,8 +183,13 @@ class BookingController extends Controller
             return back()->with('error', 'Hanya booking terkonfirmasi yang dapat diselesaikan.');
         }
 
-        if ($booking->tourPackage->end_date->isFuture()) {
-            return back()->with('error', 'Perjalanan belum berakhir.');
+        $endDate = $booking->tourPackage?->end_date;
+        if (! $endDate) {
+            return back()->with('error', 'Tanggal akhir paket belum ditentukan. Hubungi admin untuk memperbarui jadwal perjalanan.');
+        }
+
+        if ($endDate->copy()->endOfDay()->isFuture()) {
+            return back()->with('error', 'Perjalanan baru dapat ditandai selesai setelah tanggal ' . $endDate->format('d M Y') . '.');
         }
 
         $booking->update(['status' => BookingStatus::COMPLETED->value]);

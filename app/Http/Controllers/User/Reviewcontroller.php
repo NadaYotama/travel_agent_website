@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\StoreReviewRequest;
 use App\Models\Booking;
 use App\Models\Review;
 use Illuminate\Contracts\View\View;
@@ -25,14 +26,9 @@ class ReviewController extends Controller
         return view('user.reviews.create', compact('booking', 'review'));
     }
 
-    public function store(Request $request, Booking $booking): RedirectResponse
+    public function store(StoreReviewRequest $request, Booking $booking): RedirectResponse
     {
         $this->authorize('review', $booking);
-
-        $data = $request->validate([
-            'rating'  => ['required', 'integer', 'between:1,5'],
-            'comment' => ['nullable', 'string', 'max:1000'],
-        ]);
 
         // Mengirim ulang akan memperbarui ulasan sebelumnya, bukan membuat duplikat.
         Review::updateOrCreate(
@@ -40,10 +36,10 @@ class ReviewController extends Controller
                 'user_id'         => $request->user()->id,
                 'tour_package_id' => $booking->tour_package_id,
             ],
-            $data
+            $request->validated()
         );
 
-        return redirect()->route('user.bookings.show', $booking->code)
+        return redirect()->route('user.packages.show', $booking->tourPackage->slug)
             ->with('success', 'Terima kasih, ulasan Anda tersimpan.');
     }
 }

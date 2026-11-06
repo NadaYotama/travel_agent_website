@@ -71,6 +71,24 @@
                 </div>
 
                 <label class="block text-sm font-medium text-slate-700">
+                    Kode promo <span class="font-normal text-slate-500">(opsional)</span>
+                    <select id="promo-code" name="promo_code" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                        <option value="" data-type="" data-value="0">Tanpa promo</option>
+                        @foreach ($promos as $promo)
+                            <option value="{{ $promo->code }}" data-type="{{ $promo->discount_type }}" data-value="{{ $promo->discount_value }}"
+                                @selected(old('promo_code') === $promo->code)>
+                                {{ $promo->code }} - {{ $promo->discount_type === \App\Models\Promo::TYPE_PERCENT
+                                    ? number_format($promo->discount_value, 0, ',', '.') . '%'
+                                    : 'Rp ' . number_format($promo->discount_value, 0, ',', '.') }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @if ($promos->isEmpty())
+                        <span class="mt-1 block text-xs font-normal text-slate-500">Belum ada promo yang tersedia.</span>
+                    @endif
+                </label>
+
+                <label class="block text-sm font-medium text-slate-700">
                     Catatan untuk agen <span class="font-normal text-slate-500">(opsional)</span>
                     <textarea name="notes" rows="4" maxlength="1000" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">{{ old('notes') }}</textarea>
                 </label>
@@ -84,10 +102,26 @@
         <aside class="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
             <h2 class="font-display text-lg font-bold text-slate-800">Ringkasan paket</h2>
             <p class="mt-3 font-semibold text-[var(--ink)]">{{ $package->title }}</p>
-            <dl class="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm">
+            <dl class="mt-4 space-y-3 border-t border-slate-100 pt-4 text-sm" id="price-summary" data-unit-price="{{ $package->price }}">
                 <div class="flex justify-between gap-3">
                     <dt class="text-slate-500">Harga per peserta</dt>
                     <dd class="font-semibold text-slate-800">Rp {{ number_format($package->price, 0, ',', '.') }}</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <dt class="text-slate-500">Subtotal (<span id="participant-count">1</span> peserta)</dt>
+                    <dd id="subtotal-price" class="font-semibold text-slate-800">Rp {{ number_format($package->price, 0, ',', '.') }}</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <dt class="text-slate-500">Diskon promo</dt>
+                    <dd id="discount-amount" class="font-semibold text-emerald-700">- Rp 0</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <dt class="text-slate-500">PPN ({{ number_format(\App\Support\BookingPriceCalculator::TAX_RATE, 0) }}%)</dt>
+                    <dd id="tax-amount" class="font-semibold text-slate-800">Rp {{ number_format(round($package->price * \App\Support\BookingPriceCalculator::TAX_RATE / 100), 0, ',', '.') }}</dd>
+                </div>
+                <div class="flex justify-between gap-3 border-t border-slate-100 pt-3">
+                    <dt class="font-bold text-slate-800">Total</dt>
+                    <dd id="total-price" class="font-bold text-[var(--lagoon)]">Rp {{ number_format($package->price + round($package->price * \App\Support\BookingPriceCalculator::TAX_RATE / 100), 0, ',', '.') }}</dd>
                 </div>
                 <div class="flex justify-between gap-3">
                     <dt class="text-slate-500">Keberangkatan</dt>
@@ -98,7 +132,7 @@
                     <dd class="font-semibold text-slate-800">{{ $package->quota }} peserta</dd>
                 </div>
             </dl>
-            <p class="mt-4 text-xs leading-relaxed text-slate-500">Total biaya akan dihitung otomatis berdasarkan jumlah peserta dan kuota yang tersedia.</p>
+            <p class="mt-4 text-xs leading-relaxed text-slate-500">Rincian ini merupakan perkiraan. Harga final dihitung kembali oleh server sebelum pesanan dibuat.</p>
         </aside>
     </div>
 </section>
@@ -132,7 +166,29 @@
         const participants = document.getElementById('participants');
         const addButton = document.getElementById('add-participant');
         const template = document.getElementById('participant-template');
+        const promoSelect = document.getElementById('promo-code');
+        const priceSummary = document.getElementById('price-summary');
         const maximum = 20;
+
+        const formatRupiah = (amount) => `Rp ${Math.round(amount).toLocaleString('id-ID')}`;
+
+        const updatePrice = () => {
+            const participantCount = participants.children.length;
+            const subtotal = Math.round(Number(priceSummary.dataset.unitPrice) * participantCount);
+            const selectedPromo = promoSelect.selectedOptions[0];
+            const discountType = selectedPromo.dataset.type;
+            const discountValue = Number(selectedPromo.dataset.value || 0);
+            const discount = Math.min(subtotal, Math.round(discountType === 'percent'
+                ? subtotal * discountValue / 100
+                : discountType === 'fixed' ? discountValue : 0));
+            const tax = Math.round((subtotal - discount) * {{ \App\Support\BookingPriceCalculator::TAX_RATE }} / 100);
+
+            document.getElementById('participant-count').textContent = participantCount;
+            document.getElementById('subtotal-price').textContent = formatRupiah(subtotal);
+            document.getElementById('discount-amount').textContent = `- ${formatRupiah(discount)}`;
+            document.getElementById('tax-amount').textContent = formatRupiah(tax);
+            document.getElementById('total-price').textContent = formatRupiah(subtotal - discount + tax);
+        };
 
         const updateParticipants = () => {
             participants.querySelectorAll('.participant-card').forEach((card, index) => {
@@ -148,6 +204,7 @@
             addButton.disabled = participants.children.length >= maximum;
             addButton.classList.toggle('cursor-not-allowed', addButton.disabled);
             addButton.classList.toggle('opacity-50', addButton.disabled);
+            updatePrice();
         };
 
         addButton.addEventListener('click', () => {
@@ -164,6 +221,7 @@
             }
         });
 
+        promoSelect.addEventListener('change', updatePrice);
         updateParticipants();
     })();
 </script>

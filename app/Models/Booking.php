@@ -22,6 +22,10 @@ class Booking extends Model
         'promo_id',
         'total_participants',
         'total_price',
+        'subtotal_price',
+        'discount_amount',
+        'tax_amount',
+        'tax_rate',
         'status',
         'notes',
     ];
@@ -30,6 +34,10 @@ class Booking extends Model
         'status'             => BookingStatus::class,
         'total_participants' => 'integer',
         'total_price'        => 'decimal:2',
+        'subtotal_price'     => 'decimal:2',
+        'discount_amount'    => 'decimal:2',
+        'tax_amount'         => 'decimal:2',
+        'tax_rate'           => 'decimal:2',
     ];
 
     // ---------- Relasi ----------

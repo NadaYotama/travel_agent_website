@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 class CancelBookingAction
 {
-    public function execute(Booking $booking, ?string $reason = null): Booking
+    public function execute(Booking $booking, ?string $reason = null, ?string $refundProofPath = null): Booking
     {
-        return DB::transaction(function () use ($booking, $reason): Booking {
+        return DB::transaction(function () use ($booking, $reason, $refundProofPath): Booking {
             $package = TourPackage::query()
                 ->whereKey($booking->tour_package_id)
                 ->lockForUpdate()
@@ -43,6 +43,7 @@ class CancelBookingAction
                     $payment->update([
                         'refund_status' => 'requested',
                         'refund_reason' => $reason ?: 'Pembatalan booking',
+                        'refund_proof_path' => $refundProofPath,
                         'refund_requested_at' => now(),
                     ]);
                 } elseif ($payment->status === PaymentStatus::PENDING) {

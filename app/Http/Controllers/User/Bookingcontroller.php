@@ -7,12 +7,22 @@ use App\Actions\Booking\CreateBookingAction;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\StoreBookingRequest;
 use App\Models\Booking;
+use App\Models\Payment;
+use App\Models\Promo;
 use App\Models\TourPackage;
+use App\Services\MidtransPaymentService;
+use App\Support\BookingPriceCalculator;
+use Barryvdh\DomPDF\Facade\Pdf;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
 
 class BookingController extends Controller
 {
@@ -43,29 +53,33 @@ class BookingController extends Controller
                 ->with('error', 'Paket ini tidak dapat dipesan.');
         }
 
-        return view('User.bookings.create', compact('package'));
+        $promos = Promo::query()
+            ->whereDate('valid_until', '>=', now()->toDateString())
+            ->withCount(['bookings as used_count' => fn ($query) => $query->where('status', '!=', BookingStatus::CANCELLED->value)])
+            ->orderBy('valid_until')
+            ->get()
+            ->filter(fn (Promo $promo) => $promo->used_count < $promo->quota);
+
+        return view('User.bookings.create', compact('package', 'promos'));
     }
 
-    public function store(Request $request, TourPackage $package, CreateBookingAction $action): RedirectResponse
-    {
+    public function store(
+        StoreBookingRequest $request,
+        TourPackage $package,
+        CreateBookingAction $action,
+        BookingPriceCalculator $priceCalculator
+    ): RedirectResponse {
         $this->authorize('view', $package);
 
         if (! $package->is_bookable) {
             return back()->withInput()->withErrors(['booking' => 'Paket ini sudah tidak dapat dipesan.']);
         }
 
-        $data = $request->validate([
-            'participants'             => ['required', 'array', 'min:1', 'max:20'],
-            'participants.*.name'      => ['required', 'string', 'max:255'],
-            'participants.*.id_number' => ['nullable', 'string', 'max:30'],
-            'participants.*.phone'     => ['nullable', 'string', 'max:20'],
-            'promo_code'               => ['nullable', 'string', 'max:30'],
-            'notes'                    => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $data['total_participants'] = count($data['participants']);
 
         try {
-            $booking = $action->execute($request->user(), $package, $data);
+            $booking = $action->execute($request->user(), $package, $data, $priceCalculator);
         } catch (DomainException $e) {
             return back()->withInput()->withErrors(['booking' => $e->getMessage()]);
         }
@@ -74,13 +88,49 @@ class BookingController extends Controller
             ->with('success', 'Booking berhasil dibuat. Silakan lanjutkan pembayaran.');
     }
 
-    public function show(Booking $booking): View
+    public function show(Request $request, Booking $booking, MidtransPaymentService $midtrans): View
     {
         $this->authorize('view', $booking);
 
-        $booking->load(['tourPackage.destination', 'participants', 'payments', 'promo']);
+        if ($request->query('payment') === 'success') {
+            $pendingPayments = Payment::query()
+                ->where('booking_id', $booking->id)
+                ->where('method', 'midtrans_snap')
+                ->where('status', PaymentStatus::PENDING->value)
+                ->get();
+
+            foreach ($pendingPayments as $payment) {
+                try {
+                    $midtrans->syncPendingPaymentStatus($payment);
+                } catch (\Exception $exception) {
+                    Log::warning('Unable to synchronize successful customer payment with Midtrans.', [
+                        'payment_id' => $payment->id,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
+            }
+        }
+
+        $booking->refresh();
+        $booking->load(['user:id,name,email', 'tourPackage.destination', 'participants', 'payments', 'promo']);
 
         return view('User.bookings.show', compact('booking'));
+    }
+
+    public function invoice(Booking $booking)
+    {
+        $this->authorize('view', $booking);
+
+        $booking->load(['user:id,name,email', 'tourPackage.destination', 'payments', 'promo']);
+
+        $paidTotal = $booking->payments
+            ->where('status', PaymentStatus::VERIFIED)
+            ->sum(fn (Payment $payment) => (float) $payment->amount);
+        $remainingTotal = max(0, (float) $booking->total_price - $paidTotal);
+
+        return Pdf::loadView('User.bookings.invoice-pdf', compact('booking', 'paidTotal', 'remainingTotal'))
+            ->setPaper('a4')
+            ->download('invoice-' . $booking->code . '.pdf');
     }
 
     public function cancel(Request $request, Booking $booking, CancelBookingAction $action): RedirectResponse
@@ -93,12 +143,36 @@ class BookingController extends Controller
 
         $data = $request->validate([
             'reason' => [$requiresRefund ? 'required' : 'nullable', 'string', 'max:500'],
+            'refund_proof' => [$requiresRefund ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
+        $proofPath = null;
+        if ($requiresRefund) {
+            $proofFile = $request->file('refund_proof');
+            $proofPath = $proofFile->storeAs(
+                'refund-proofs',
+                Str::uuid() . '.' . $proofFile->guessExtension(),
+                'local'
+            );
+            if (! $proofPath) {
+                return back()->withInput()->withErrors(['refund_proof' => 'Bukti transfer gagal disimpan. Silakan coba kembali.']);
+            }
+        }
+
         try {
-            $action->execute($booking, $data['reason'] ?? 'Dibatalkan oleh customer');
+            $action->execute($booking, $data['reason'] ?? 'Dibatalkan oleh customer', $proofPath);
         } catch (DomainException $e) {
+            if ($proofPath) {
+                Storage::disk('local')->delete($proofPath);
+            }
+
             return back()->with('error', $e->getMessage());
+        } catch (Throwable $exception) {
+            if ($proofPath) {
+                Storage::disk('local')->delete($proofPath);
+            }
+
+            throw $exception;
         }
 
         return redirect()->route('user.bookings.show', $booking->code)

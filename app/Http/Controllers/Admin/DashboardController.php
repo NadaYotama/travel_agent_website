@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PaymentStatus;
+use App\Enums\RefundStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -17,25 +18,36 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
+        $verifiedPayments = Payment::query()->where('status', PaymentStatus::VERIFIED->value);
+        $processedRefunds = Payment::query()->where('refund_status', RefundStatus::PROCESSED->value);
+        $processedRefundTotal = (float) $processedRefunds->sum('amount');
+
         $stats = [
-            'customers'        => User::where('role', UserRole::USER->value)->count(),
-            'packages'         => TourPackage::where('is_published', true)->count(),
-            'destinations'     => Destination::count(),
-            'bookings'         => Booking::count(),
+            'customers' => User::where('role', UserRole::USER->value)->count(),
+            'packages' => TourPackage::where('is_published', true)->count(),
+            'destinations' => Destination::count(),
+            'bookings' => Booking::count(),
             'pending_payments' => Payment::where('status', PaymentStatus::PENDING->value)->count(),
-            'revenue'          => (float) Payment::where('status', PaymentStatus::VERIFIED->value)->sum('amount'),
+            'revenue' => (float) $verifiedPayments->sum('amount') - $processedRefundTotal,
+            'processed_refunds' => $processedRefundTotal,
         ];
 
         // Pendapatan 6 bulan terakhir (untuk grafik)
         $monthlyRevenue = collect(range(5, 0))->map(function (int $ago) {
             $start = now()->subMonths($ago)->startOfMonth();
-            $end   = $start->copy()->endOfMonth();
+            $end = $start->copy()->endOfMonth();
+            $grossRevenue = Payment::query()
+                ->where('status', PaymentStatus::VERIFIED->value)
+                ->whereBetween('paid_at', [$start, $end])
+                ->sum('amount');
+            $processedRefunds = Payment::query()
+                ->where('refund_status', RefundStatus::PROCESSED->value)
+                ->whereBetween('refund_processed_at', [$start, $end])
+                ->sum('amount');
 
             return [
                 'label' => $start->translatedFormat('M Y'),
-                'total' => (float) Payment::where('status', PaymentStatus::VERIFIED->value)
-                    ->whereBetween('paid_at', [$start, $end])
-                    ->sum('amount'),
+                'total' => (float) $grossRevenue - (float) $processedRefunds,
             ];
         });
 
@@ -50,8 +62,8 @@ class DashboardController extends Controller
 
         // Top 5 destinasi berdasarkan jumlah paket yang dipublikasikan
         $topDestinations = Destination::withCount([
-                'tourPackages as published_count' => fn ($q) => $q->where('is_published', true),
-            ])
+            'tourPackages as published_count' => fn ($q) => $q->where('is_published', true),
+        ])
             ->orderByDesc('published_count')
             ->limit(5)
             ->get();

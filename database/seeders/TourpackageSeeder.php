@@ -5,22 +5,18 @@ namespace Database\Seeders;
 use App\Models\Destination;
 use App\Models\Promo;
 use App\Models\TourPackage;
-use App\Models\Vendor;
-use App\Models\VendorService;
 use App\Support\DemoGallery;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Data demo: layanan vendor, paket wisata beserta itinerary, dan dua kode promo.
- * Bergantung pada UserSeeder (profil vendor) dan DestinationSeeder.
+ * Data demo: paket wisata beserta itinerary dan dua kode promo.
+ * Bergantung pada DestinationSeeder.
  */
 class TourPackageSeeder extends Seeder
 {
     public function run(): void
     {
-        $services = $this->seedVendorServices();
-
         foreach ($this->packages() as $data) {
             $destination = Destination::where('slug', Str::slug($data['destination']))->first();
 
@@ -58,14 +54,6 @@ class TourPackageSeeder extends Seeder
 
             $this->attachPhoto($package);
 
-            $serviceIds = collect($data['services'] ?? [])
-                ->filter(fn (string $key) => isset($services[$key]))
-                ->map(fn (string $key) => $services[$key]->id)
-                ->all();
-
-            if ($serviceIds) {
-                $package->vendorServices()->syncWithoutDetaching($serviceIds);
-            }
         }
 
         $this->seedPromos();
@@ -86,34 +74,6 @@ class TourPackageSeeder extends Seeder
         if ($path !== null) {
             $package->images()->create(['path' => $path]);
         }
-    }
-
-    /** @return array<string, VendorService> */
-    private function seedVendorServices(): array
-    {
-        $vendor = Vendor::first();
-
-        if (! $vendor) {
-            return [];
-        }
-
-        $definitions = [
-            'hotel-sanur' => ['hotel',     'Hotel Pantai Sanur (per kamar per malam)',         650000],
-            'hotel-bajo'  => ['hotel',     'Resort Labuan Bajo (per kamar per malam)',         800000],
-            'bus'         => ['transport', 'Bus Pariwisata 30 Seat (per hari)',               2500000],
-            'phinisi'     => ['transport', 'Kapal Phinisi Labuan Bajo (per hari)',            6500000],
-            'guide'       => ['guide',     'Pemandu Lokal Berbahasa Indonesia (per hari)',      450000],
-        ];
-
-        $services = [];
-        foreach ($definitions as $key => [$type, $name, $price]) {
-            $services[$key] = VendorService::firstOrCreate(
-                ['vendor_id' => $vendor->id, 'name' => $name],
-                ['type' => $type, 'price' => $price]
-            );
-        }
-
-        return $services;
     }
 
     private function seedPromos(): void
@@ -150,7 +110,6 @@ class TourPackageSeeder extends Seeder
                 'days'        => 4,
                 'quota'       => 12,
                 'starts_in'   => 30,
-                'services'    => ['hotel-sanur', 'bus', 'guide'],
                 'itinerary'   => [
                     ['Tiba di Denpasar', 'Penjemputan di bandara, check-in hotel di Sanur, dan makan malam seafood di Jimbaran.'],
                     ['Karangasem dan Tirta Gangga', 'Pura Lempuyang, Istana Air Tirta Gangga, lalu snorkeling di Pantai Virgin.'],
@@ -166,7 +125,6 @@ class TourPackageSeeder extends Seeder
                 'days'        => 3,
                 'quota'       => 6,
                 'starts_in'   => 21,
-                'services'    => ['phinisi', 'hotel-bajo', 'guide'],
                 'itinerary'   => [
                     ['Naik kapal dan Pulau Kelor', 'Berkumpul di pelabuhan, snorkeling di Pulau Kelor, dan menikmati matahari terbenam di Pulau Kalong.'],
                     ['Padar, Komodo, dan Pink Beach', 'Mendaki Pulau Padar saat pagi, trekking melihat komodo, lalu snorkeling di Pink Beach.'],
@@ -181,7 +139,6 @@ class TourPackageSeeder extends Seeder
                 'days'        => 3,
                 'quota'       => 15,
                 'starts_in'   => 14,
-                'services'    => ['bus', 'guide'],
                 'itinerary'   => [
                     ['Keraton dan Taman Sari', 'Tur keraton bersama pemandu, berjalan di Taman Sari, dan makan malam di sekitar Malioboro.'],
                     ['Borobudur dan Prambanan', 'Naik ke Borobudur pada pagi hari, lalu Candi Prambanan menjelang sore.'],

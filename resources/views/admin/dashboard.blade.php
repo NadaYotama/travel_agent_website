@@ -42,7 +42,10 @@
             <div class="box bg-danger text-center">
                 <h1 class="font-light text-white"><i class="mdi mdi-currency-usd"></i></h1>
                 <h4 class="text-white m-b-0">Rp {{ number_format($stats['revenue'] ?? 0, 0, ',', '.') }}</h4>
-                <h6 class="text-white">Total Pendapatan</h6>
+                <h6 class="text-white">Pendapatan Bersih</h6>
+                <small class="d-block text-white">
+                    Setelah refund diproses: Rp {{ number_format($stats['processed_refunds'] ?? 0, 0, ',', '.') }}
+                </small>
             </div>
         </div>
     </div>

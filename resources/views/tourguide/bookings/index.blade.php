@@ -95,6 +95,8 @@
                                     $hasVerifiedPayment = $b->payments->contains(
                                         fn ($payment) => $payment->status === \App\Enums\PaymentStatus::VERIFIED
                                     );
+                                    $hasRefund = $b->payments->contains(fn ($payment) => $payment->refund_status !== null);
+                                    $displayStatus = $hasRefund ? 'cancelled' : $stVal;
                                 @endphp
                                 <tr data-booking-id="{{ $b->id }}">
                                     <td class="align-middle font-weight-bold">
@@ -118,8 +120,10 @@
                                     <td class="align-middle font-weight-bold text-success">
                                         Rp {{ number_format($b->total_price, 0, ',', '.') }}
                                     </td>
-                                    <td class="align-middle text-center" data-booking-status-cell data-paid="{{ $hasVerifiedPayment ? 'true' : 'false' }}">
-                                        @if($hasVerifiedPayment)
+                                    <td class="align-middle text-center" data-booking-status-cell data-status="{{ $displayStatus }}" data-paid="{{ $hasVerifiedPayment ? 'true' : 'false' }}">
+                                        @if($displayStatus === 'cancelled')
+                                            <span class="badge badge-danger font-12 p-2">Dibatalkan</span>
+                                        @elseif($hasVerifiedPayment)
                                             <span class="badge badge-success font-12 p-2" data-booking-payment-status data-paid="true">Sudah Dibayar</span>
                                         @elseif($stVal === 'pending')
                                             <span class="badge badge-warning text-dark font-12 p-2">Menunggu Bayar</span>
@@ -129,8 +133,6 @@
                                             <span class="badge badge-success font-12 p-2">Terkonfirmasi</span>
                                         @elseif($stVal === 'completed')
                                             <span class="badge badge-primary font-12 p-2">Selesai</span>
-                                        @elseif($stVal === 'cancelled')
-                                            <span class="badge badge-danger font-12 p-2">Dibatalkan</span>
                                         @else
                                             <span class="badge badge-secondary font-12 p-2">{{ ucfirst($stVal) }}</span>
                                         @endif
@@ -151,8 +153,8 @@
                                             <a href="{{ route('tourguide.bookings.show', $b) }}" class="btn btn-cyan btn-sm" title="Lihat Detail">
                                                 <i class="mdi mdi-eye"></i> Detail
                                             </a>
-                                            @if(!$b->agent_id)
-                                                <form action="{{ route('tourguide.bookings.claim', $b) }}" method="POST" class="d-inline" onsubmit="return confirm('Ambil alih tanggung jawab booking ini?');">
+                                            @if(!$b->agent_id && $displayStatus !== 'cancelled')
+                                                <form action="{{ route('tourguide.bookings.claim', $b) }}" method="POST" class="d-inline" data-booking-claim-form onsubmit="return confirm('Ambil alih tanggung jawab booking ini?');">
                                                     @csrf
                                                     <button type="submit" class="btn btn-success btn-sm ml-1" title="Klaim Booking">
                                                         <i class="mdi mdi-hand-right"></i> Ambil
@@ -198,9 +200,16 @@
                 const bookingIds = @json($bookings->pluck('id')->values());
                 const endpoint = @json(route('tourguide.bookings.payment-statuses'));
                 const paidBadge = '<span class="badge badge-success font-12 p-2" data-booking-payment-status data-paid="true">Sudah Dibayar</span>';
+                const statusBadges = {
+                    pending: '<span class="badge badge-warning text-dark font-12 p-2">Menunggu Bayar</span>',
+                    paid: '<span class="badge badge-info font-12 p-2">Menunggu Konfirmasi</span>',
+                    confirmed: '<span class="badge badge-success font-12 p-2">Terkonfirmasi</span>',
+                    completed: '<span class="badge badge-primary font-12 p-2">Selesai</span>',
+                    cancelled: '<span class="badge badge-danger font-12 p-2">Dibatalkan</span>',
+                };
                 let polling = true;
 
-                const refreshPaymentStatuses = async () => {
+                const refreshBookingStatuses = async () => {
                     if (!polling) return;
 
                     try {
@@ -220,12 +229,21 @@
                         const syncNotice = document.getElementById('payment-sync-notice');
                         syncNotice.classList.toggle('d-none', !data.sync_errors?.length);
                         data.bookings.forEach((booking) => {
-                            if (!booking.is_paid) return;
                             const row = document.querySelector(`[data-booking-id="${booking.id}"]`);
                             const statusCell = row?.querySelector('[data-booking-status-cell]');
-                            if (statusCell && statusCell.dataset.paid !== 'true') {
-                                statusCell.innerHTML = paidBadge;
-                                statusCell.dataset.paid = 'true';
+                            if (statusCell) {
+                                const status = booking.has_refund ? 'cancelled' : booking.status;
+                                statusCell.innerHTML = status === 'cancelled'
+                                    ? statusBadges.cancelled
+                                    : booking.is_paid
+                                        ? paidBadge
+                                        : (statusBadges[status] || '<span class="badge badge-secondary font-12 p-2">Status tidak diketahui</span>');
+                                statusCell.dataset.status = status;
+                                statusCell.dataset.paid = booking.is_paid ? 'true' : 'false';
+                            }
+
+                            if (booking.status === 'cancelled' || booking.has_refund) {
+                                row?.querySelector('[data-booking-claim-form]')?.remove();
                             }
                         });
                     } catch (error) {
@@ -234,8 +252,8 @@
                     }
                 };
 
-                refreshPaymentStatuses();
-                window.setInterval(refreshPaymentStatuses, 7000);
+                refreshBookingStatuses();
+                window.setInterval(refreshBookingStatuses, 7000);
             })();
         </script>
     @endpush

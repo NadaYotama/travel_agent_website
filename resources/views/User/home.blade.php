@@ -112,9 +112,17 @@
                                 <span class="inline-flex rounded-full px-2.5 py-1 font-semibold {{ $statusClass }}">{{ ucfirst($status) }}</span>
                             </div>
                             @if ($b->status === \App\Enums\BookingStatus::PENDING)
-                                <a href="{{ route('user.payments.create', $b->code) }}" class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-[var(--lagoon)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[var(--lagoon-dark)]">
-                                    Lanjutkan pembayaran
-                                </a>
+                                <div class="mt-3 grid grid-cols-2 gap-2">
+                                    <a href="{{ route('user.payments.create', $b->code) }}" class="inline-flex w-full items-center justify-center rounded-lg bg-[var(--lagoon)] px-3 py-2 text-xs font-bold text-white transition hover:bg-[var(--lagoon-dark)]">
+                                        Lanjutkan pembayaran
+                                    </a>
+                                    <form method="POST" action="{{ route('user.bookings.cancel', $b->code) }}" onsubmit="return confirm('Batalkan pesanan ini?')">
+                                        @csrf
+                                        <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50">
+                                            Batalkan pesanan
+                                        </button>
+                                    </form>
+                                </div>
                             @else
                                 <a href="{{ route('user.bookings.show', $b->code) }}" class="mt-3 inline-flex text-xs font-semibold text-[var(--lagoon)] hover:underline">
                                     Lihat detail pesanan

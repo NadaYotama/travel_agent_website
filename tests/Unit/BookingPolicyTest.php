@@ -42,4 +42,25 @@ class BookingPolicyTest extends TestCase
             $this->assertFalse($policy->cancel($customer, $booking));
         }
     }
+
+    public function test_only_owner_can_review_completed_booking(): void
+    {
+        $customer = new User(['role' => UserRole::USER->value]);
+        $customer->id = 10;
+        $otherCustomer = new User(['role' => UserRole::USER->value]);
+        $otherCustomer->id = 11;
+        $policy = new BookingPolicy;
+        $completedBooking = new Booking([
+            'user_id' => 10,
+            'status' => BookingStatus::COMPLETED->value,
+        ]);
+        $pendingBooking = new Booking([
+            'user_id' => 10,
+            'status' => BookingStatus::PENDING->value,
+        ]);
+
+        $this->assertTrue($policy->review($customer, $completedBooking));
+        $this->assertFalse($policy->review($otherCustomer, $completedBooking));
+        $this->assertFalse($policy->review($customer, $pendingBooking));
+    }
 }

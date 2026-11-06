@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Enums\BookingStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Destination;
+use App\Models\Review;
 use App\Models\TourPackage;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -60,7 +64,7 @@ class PackageController extends Controller
         ]);
     }
 
-    public function show(TourPackage $package): View
+    public function show(Request $request, TourPackage $package): View
     {
         $this->authorize('view', $package);
 
@@ -72,6 +76,24 @@ class PackageController extends Controller
         ]);
         $package->loadAvg('reviews', 'rating')->loadCount('reviews');
 
+        $reviewableBooking = null;
+        $userReview = null;
+        if ($request->user()?->role === UserRole::USER) {
+            $reviewableBooking = Booking::query()
+                ->where('user_id', $request->user()->id)
+                ->where('tour_package_id', $package->id)
+                ->where('status', BookingStatus::COMPLETED->value)
+                ->latest()
+                ->first();
+
+            if ($reviewableBooking) {
+                $userReview = Review::query()
+                    ->where('user_id', $request->user()->id)
+                    ->where('tour_package_id', $package->id)
+                    ->first();
+            }
+        }
+
         $related = TourPackage::query()
             ->where('is_published', true)
             ->where('destination_id', $package->destination_id)
@@ -82,6 +104,6 @@ class PackageController extends Controller
             ->limit(3)
             ->get();
 
-        return view('user.packages.show', compact('package', 'related'));
+        return view('user.packages.show', compact('package', 'related', 'reviewableBooking', 'userReview'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
+use App\Models\Review;
 use App\Models\TourPackage;
 use App\Support\DemoGallery;
 use App\Support\Media;
@@ -80,11 +81,18 @@ class HomeController extends Controller
             })
             ->all();
 
+        $latestReviews = Review::query()
+            ->with(['user:id,name', 'tourPackage:id,title'])
+            ->latest('updated_at')
+            ->limit(3)
+            ->get();
+
         return view('welcome', [
-            'destinations' => $destinations,
-            'packages'     => $packages,
-            'heroUrl'      => $this->heroUrl(),
-            'dashboard'    => $this->dashboardUrl(),
+            'destinations'  => $destinations,
+            'packages'      => $packages,
+            'latestReviews' => $latestReviews,
+            'heroUrl'       => $this->heroUrl(),
+            'dashboard'     => $this->dashboardUrl(),
         ]);
     }
 

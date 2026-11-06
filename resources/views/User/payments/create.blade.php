@@ -11,9 +11,23 @@
         <h1 class="mt-5 font-display text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">Selesaikan pembayaran</h1>
         <p class="mt-2 text-sm text-slate-600">Pesanan <strong>{{ $booking->code }}</strong> untuk {{ $booking->tourPackage->title }}.</p>
 
-        <div class="mt-6 rounded-2xl bg-teal-50 p-5">
-            <div class="flex items-center justify-between gap-4 text-sm">
-                <span class="text-slate-600">Total pembayaran ({{ $booking->total_participants }} peserta)</span>
+        <div class="mt-6 space-y-3 rounded-2xl bg-teal-50 p-5 text-sm">
+            <div class="flex items-center justify-between gap-4">
+                <span class="text-slate-600">Subtotal ({{ $booking->total_participants }} peserta)</span>
+                <strong class="text-slate-800">Rp {{ number_format($booking->subtotal_price, 0, ',', '.') }}</strong>
+            </div>
+            @if ($booking->promo_id)
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-slate-600">Promo {{ $booking->promo?->code }}</span>
+                    <strong class="text-emerald-700">- Rp {{ number_format($booking->discount_amount, 0, ',', '.') }}</strong>
+                </div>
+            @endif
+            <div class="flex items-center justify-between gap-4">
+                <span class="text-slate-600">PPN ({{ number_format($booking->tax_rate, 0) }}%)</span>
+                <strong class="text-slate-800">Rp {{ number_format($booking->tax_amount, 0, ',', '.') }}</strong>
+            </div>
+            <div class="flex items-center justify-between gap-4 border-t border-teal-100 pt-3">
+                <span class="font-bold text-slate-800">Total pembayaran</span>
                 <strong class="text-lg text-[var(--ink)]">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</strong>
             </div>
         </div>

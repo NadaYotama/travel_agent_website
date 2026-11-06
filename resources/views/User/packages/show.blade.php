@@ -112,6 +112,16 @@
                     @endif
                 </h2>
 
+                @if (isset($reviewableBooking))
+                    <a href="{{ route('user.reviews.create', $reviewableBooking->code) }}" class="mb-6 inline-flex items-center rounded-xl bg-[var(--lagoon)] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--lagoon-dark)]">
+                        {{ $userReview ? 'Perbarui ulasan Anda' : 'Beri rating dan ulasan' }}
+                    </a>
+                @elseif (auth()->check() && auth()->user()->role === \App\Enums\UserRole::USER)
+                    <p class="mb-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+                        Anda dapat memberi rating setelah perjalanan selesai.
+                    </p>
+                @endif
+
                 @if($package->reviews->count() > 0)
                     <div class="space-y-4">
                         @foreach($package->reviews as $review)

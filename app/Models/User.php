@@ -7,7 +7,6 @@ use App\Support\Media;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 // use Laravel\Sanctum\HasApiTokens; // aktifkan bila nanti membuat API mobile
@@ -59,11 +58,6 @@ class User extends Authenticatable // implements MustVerifyEmail
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
-    }
-
-    public function vendor(): HasOne
-    {
-        return $this->hasOne(Vendor::class);
     }
 
     // ---------- Helper ----------

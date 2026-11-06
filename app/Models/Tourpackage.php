@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TourPackage extends Model
@@ -61,13 +60,6 @@ class TourPackage extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
-    }
-
-    /** Layanan vendor (hotel, transport, guide) yang dipakai paket ini. */
-    public function vendorServices(): BelongsToMany
-    {
-        return $this->belongsToMany(VendorService::class, 'tour_package_vendor_service')
-            ->withTimestamps();
     }
 
     // ---------- Scope ----------

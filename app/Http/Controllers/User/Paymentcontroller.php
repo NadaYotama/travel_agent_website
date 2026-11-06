@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Enums\RefundStatus;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Services\MidtransPaymentService;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 /** Pembayaran pelanggan melalui Midtrans Snap. */
 class PaymentController extends Controller
@@ -18,7 +21,7 @@ class PaymentController extends Controller
     {
         $this->authorize('pay', $booking);
 
-        $booking->load('tourPackage:id,title,slug');
+        $booking->load(['tourPackage:id,title,slug', 'promo:id,code']);
 
         return view('User.payments.create', [
             'booking'           => $booking,
@@ -51,5 +54,28 @@ class PaymentController extends Controller
         }
 
         return response()->json(['snap_token' => $snapToken]);
+    }
+
+    public function refundProof(Payment $payment)
+    {
+        $payment->loadMissing('booking');
+        $this->authorize('view', $payment->booking);
+
+        abort_unless(
+            $payment->refund_status !== null && filled($payment->refund_proof_path),
+            404
+        );
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($payment->refund_proof_path), 404);
+
+        $extension = pathinfo($payment->refund_proof_path, PATHINFO_EXTENSION);
+
+        return $disk->response(
+            $payment->refund_proof_path,
+            'bukti-refund-' . $payment->id . '.' . $extension,
+            ['X-Content-Type-Options' => 'nosniff'],
+            'inline'
+        );
     }
 }

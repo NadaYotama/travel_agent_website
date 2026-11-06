@@ -12,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
@@ -126,6 +127,26 @@ class PaymentController extends Controller
             $data['decision'] === RefundStatus::PROCESSED->value
                 ? 'Refund ditandai telah diproses.'
                 : 'Permintaan refund ditolak.'
+        );
+    }
+
+    public function refundProof(Payment $payment)
+    {
+        abort_unless(
+            $payment->refund_status !== null && filled($payment->refund_proof_path),
+            404
+        );
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($payment->refund_proof_path), 404);
+
+        $extension = pathinfo($payment->refund_proof_path, PATHINFO_EXTENSION);
+
+        return $disk->response(
+            $payment->refund_proof_path,
+            'bukti-refund-' . $payment->id . '.' . $extension,
+            ['X-Content-Type-Options' => 'nosniff'],
+            'inline'
         );
     }
 }
