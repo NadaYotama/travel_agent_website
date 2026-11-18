@@ -37,4 +37,8 @@ return [
         'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
+    'ngrok' => [
+        'domain' => env('NGROK_DOMAIN'),
+    ],
+
 ];

@@ -33,6 +33,34 @@ php artisan serve
 sudah disimpan dan dilacak di Git pada `storage/app/public`, sehingga setelah
 clone perintah ini membuatnya dapat diakses lewat `/storage/...`.
 
+## Membuka aplikasi melalui ngrok
+
+Letakkan executable ngrok di `bin/ngrok.exe` (Windows) atau `bin/ngrok`
+(macOS/Linux). Binary ngrok tidak disertakan di Git; unduh dari situs resmi
+ngrok dan jangan commit binary atau authtoken ke repository. Konfigurasikan
+authtoken satu kali menggunakan executable tersebut:
+
+```powershell
+.\bin\ngrok.exe config add-authtoken YOUR_NGROK_AUTHTOKEN
+```
+
+Jalankan Laravel dan tunnel publik dalam satu perintah:
+
+```bash
+php artisan serve:public
+```
+
+Untuk memakai port lain, tambahkan `--port=8080`. Perintah ini juga dapat
+dijalankan dari luar folder project dengan PHP dan path artisan absolut, contoh:
+
+```powershell
+php C:\laravel10\travel_agent_website\artisan serve:public
+```
+
+URL tunnel HTTPS akan ditampilkan di terminal. Domain tetap bersifat opsional;
+isi `NGROK_DOMAIN` di `.env` jika domain tersebut sudah tersedia di akun ngrok.
+Jangan gunakan server development ini untuk production.
+
 ## Email reset password
 
 Fitur **Lupa password?** mengirim tautan reset ke alamat email akun melalui
