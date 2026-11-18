@@ -16,6 +16,10 @@ use RuntimeException;
 
 class MidtransPaymentService
 {
+    public function __construct(
+        private readonly PaymentVerifiedNotifier $paymentVerifiedNotifier
+    ) {}
+
     public function isValidSignature(array $notification): bool
     {
         $serverKey = config('services.midtrans.server_key');
@@ -109,14 +113,15 @@ class MidtransPaymentService
         string $transactionStatus,
         ?string $fraudStatus = null
     ): void {
-        DB::transaction(function () use ($payment, $transactionStatus, $fraudStatus): void {
+        $shouldNotify = DB::transaction(function () use ($payment, $transactionStatus, $fraudStatus): bool {
             $booking = Booking::query()->whereKey($payment->booking_id)->lockForUpdate()->firstOrFail();
             $lockedPayment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
             $isSuccessful = $transactionStatus === 'settlement'
                 || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
 
             if ($isSuccessful) {
-                if ($lockedPayment->status !== PaymentStatus::VERIFIED) {
+                $newlyVerified = $lockedPayment->status !== PaymentStatus::VERIFIED;
+                if ($newlyVerified) {
                     $lockedPayment->update([
                         'status' => PaymentStatus::VERIFIED->value,
                         'paid_at' => now(),
@@ -138,9 +143,11 @@ class MidtransPaymentService
                         'Midtrans settled a payment for a cancelled booking; manual reconciliation is required.',
                         ['booking_id' => $booking->id, 'payment_id' => $lockedPayment->id]
                     );
+
+                    return false;
                 }
 
-                return;
+                return $newlyVerified;
             }
 
             if (
@@ -149,7 +156,14 @@ class MidtransPaymentService
             ) {
                 $lockedPayment->update(['status' => PaymentStatus::REJECTED->value]);
             }
+
+            return false;
         });
+
+        if ($shouldNotify) {
+            $payment->refresh();
+            $this->paymentVerifiedNotifier->send($payment);
+        }
     }
 
     public function createSnapToken(Booking $booking): string

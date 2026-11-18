@@ -8,6 +8,7 @@ use App\Enums\RefundStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Services\PaymentVerifiedNotifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,11 @@ class PaymentController extends Controller
     }
 
     /** Setujui atau tolak pembayaran (bukti transfer). */
-    public function verify(Request $request, Payment $payment): RedirectResponse
+    public function verify(
+        Request $request,
+        Payment $payment,
+        PaymentVerifiedNotifier $paymentVerifiedNotifier
+    ): RedirectResponse
     {
         if ($payment->method === 'midtrans_snap') {
             return back()->with('error', 'Pembayaran Midtrans hanya dapat diperbarui melalui notifikasi resmi Midtrans.');
@@ -83,15 +88,23 @@ class PaymentController extends Controller
             return back()->with('error', 'Booking sudah dibatalkan, pembayaran tidak dapat disetujui.');
         }
 
-        // Kirim notifikasi ke customer (aktifkan setelah Notification dibuat):
-        // $booking->user->notify(new \App\Notifications\PaymentConfirmed($payment));
+        if ($data['decision'] === 'approve') {
+            $payment->refresh();
 
-        return back()->with(
-            'success',
-            $data['decision'] === 'approve'
-                ? 'Pembayaran disetujui dan booking dikonfirmasi.'
-                : 'Pembayaran ditolak.'
-        );
+            if (! $paymentVerifiedNotifier->send($payment)) {
+                return back()->with(
+                    'error',
+                    'Pembayaran disetujui dan booking dikonfirmasi, tetapi email invoice gagal dikirim. Periksa konfigurasi email dan log aplikasi.'
+                );
+            }
+
+            return back()->with(
+                'success',
+                'Pembayaran disetujui dan booking dikonfirmasi. Invoice telah dikirim ke email customer.'
+            );
+        }
+
+        return back()->with('success', 'Pembayaran ditolak.');
     }
 
     /** Catat hasil pemrosesan refund manual setelah dana dikembalikan di luar aplikasi. */

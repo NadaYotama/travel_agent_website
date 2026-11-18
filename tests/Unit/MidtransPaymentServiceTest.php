@@ -18,7 +18,7 @@ class MidtransPaymentServiceTest extends TestCase
             'signature_key' => hash('sha512', 'BOOK-1-PAY-1' . '200' . '125000.00' . $serverKey),
         ];
 
-        $service = new MidtransPaymentService();
+        $service = app(MidtransPaymentService::class);
 
         $this->assertTrue($service->isValidSignature($notification));
         $notification['gross_amount'] = '125001.00';
@@ -27,7 +27,7 @@ class MidtransPaymentServiceTest extends TestCase
 
     public function test_amount_comparison_uses_rupiah_precision(): void
     {
-        $service = new MidtransPaymentService();
+        $service = app(MidtransPaymentService::class);
 
         $this->assertTrue($service->amountsMatch('125000.00', '125000'));
         $this->assertFalse($service->amountsMatch('125000.00', '125000.01'));
