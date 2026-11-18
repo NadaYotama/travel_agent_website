@@ -101,7 +101,7 @@
                         <li class="sidebar-item {{ request()->routeIs('tourguide.dashboard') ? 'selected' : '' }}">
                             <a class="sidebar-link waves-effect waves-dark sidebar-link" href="{{ route('tourguide.dashboard') }}" aria-expanded="false">
                                 <i class="mdi mdi-view-dashboard"></i>
-                                <span class="hide-menu">Dashboard Tour Guide</span>
+                                <span class="hide-menu">Dashboard</span>
                             </a>
                         </li>
 

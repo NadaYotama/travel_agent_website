@@ -133,6 +133,20 @@
             cursor: pointer;
         }
 
+        .login-page .forgot-password {
+            display: block;
+            margin: -4px 0 16px;
+            color: var(--login-teal);
+            font-size: 13px;
+            text-align: right;
+            text-decoration: none;
+        }
+
+        .login-page .forgot-password:hover {
+            color: #0d5d68;
+            text-decoration: underline;
+        }
+
         .login-page .login-actions {
             gap: 12px;
             padding-top: 18px;
@@ -286,6 +300,7 @@
                                     <input type="checkbox" name="remember" class="custom-control-input" id="customControlAutosizing">
                                     <label class="custom-control-label text-white" for="customControlAutosizing">Remember me</label>
                                 </div>
+                                <a href="{{ route('password.request') }}" class="forgot-password">Lupa password?</a>
                             </div>
                         </div>
 

@@ -25,6 +25,24 @@
         .photo { position: relative; overflow: hidden; background: linear-gradient(135deg, #137b8b, #0d2b3a); }
         .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+        .whatsapp-float {
+            position: fixed !important;
+            right: 24px;
+            bottom: 24px;
+            z-index: 9999;
+            display: flex;
+            width: 56px;
+            height: 56px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background: #25d366;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .whatsapp-float:hover { transform: scale(1.05); background: #20bd5a; }
+        .whatsapp-float svg { width: 28px; height: 28px; }
         @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
     </style>
 </head>
@@ -110,23 +128,27 @@
 {{-- ========== PENCARIAN (menempel di bawah hero) ========== --}}
 <section class="relative z-10 mx-auto -mt-14 max-w-5xl px-5 sm:px-8" aria-label="Cari paket">
     <form action="{{ Route::has('user.packages.index') ? route('user.packages.index') : '#paket' }}" method="GET"
-          class="grid gap-4 rounded-3xl bg-white p-5 shadow-2xl shadow-[#0d2b3a]/15 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto] lg:items-end">
+          class="grid gap-4 rounded-3xl bg-white p-5 shadow-2xl shadow-[#0d2b3a]/15 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_auto] lg:items-end lg:gap-3 lg:p-6">
         <div>
             <label for="q" class="mb-1.5 block text-xs font-semibold text-[var(--lagoon)]">Mau ke mana?</label>
             <input id="q" name="q" type="text" placeholder="Bali, Labuan Bajo, Kyoto..."
-                   class="w-full rounded-xl border-slate-200 text-sm focus:border-[var(--lagoon)] focus:ring-[var(--lagoon)]">
+                   class="h-12 w-full rounded-xl border-slate-200 bg-slate-50 px-4 text-sm placeholder:text-slate-400 focus:border-[var(--lagoon)] focus:bg-white focus:ring-[var(--lagoon)]">
         </div>
         <div>
             <label for="bulan" class="mb-1.5 block text-xs font-semibold text-[var(--lagoon)]">Bulan berangkat</label>
             <input id="bulan" name="bulan" type="month"
-                   class="w-full rounded-xl border-slate-200 text-sm focus:border-[var(--lagoon)] focus:ring-[var(--lagoon)]">
+                   class="h-12 w-full rounded-xl border-slate-200 bg-slate-50 px-4 text-sm text-slate-600 focus:border-[var(--lagoon)] focus:bg-white focus:ring-[var(--lagoon)]">
         </div>
         <div>
             <label for="peserta" class="mb-1.5 block text-xs font-semibold text-[var(--lagoon)]">Jumlah peserta</label>
             <input id="peserta" name="peserta" type="number" min="1" value="2"
-                   class="w-full rounded-xl border-slate-200 text-sm focus:border-[var(--lagoon)] focus:ring-[var(--lagoon)]">
+                   class="h-12 w-full rounded-xl border-slate-200 bg-slate-50 px-4 text-sm focus:border-[var(--lagoon)] focus:bg-white focus:ring-[var(--lagoon)]">
         </div>
-        <button type="submit" class="rounded-xl bg-[var(--ink)] px-7 py-3 text-sm font-semibold text-white hover:bg-[var(--lagoon)]">
+        <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--ink)] px-7 text-sm font-semibold text-white shadow-lg shadow-[#0d2b3a]/15 transition hover:-translate-y-0.5 hover:bg-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-[var(--lagoon)] focus:ring-offset-2 lg:w-auto">
+            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 20 20" fill="none">
+                <circle cx="8.75" cy="8.75" r="5.75" stroke="currentColor" stroke-width="1.8" />
+                <path d="m13 13 4 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+            </svg>
             Cari paket
         </button>
     </form>
@@ -327,12 +349,22 @@
             <p class="font-display font-bold">Hubungi kami</p>
             <ul class="mt-3 space-y-2 text-sm text-slate-600">
                 <li>info@Terra-Travel.id</li>
-                <li>+62 812-0000-0000</li>
+                <li>+62 821-2360-9077</li>
             </ul>
         </div>
     </div>
     <p class="border-t border-slate-200 py-5 text-center text-xs text-slate-500">&copy; {{ date('Y') }} {{ config('app.name', 'Nusa Jelajah') }}. Seluruh hak dilindungi.</p>
 </footer>
+
+<a href="https://wa.me/+6282123609077?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20paket%20wisata."
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="Hubungi kami melalui WhatsApp"
+   class="whatsapp-float">
+    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <path d="M16.04 3C8.87 3 3.04 8.82 3.04 15.99c0 2.29.6 4.52 1.75 6.5L3 29l6.67-1.75a12.94 12.94 0 0 0 6.36 1.66h.01c7.16 0 13-5.83 13-13a12.9 12.9 0 0 0-3.81-9.19A12.91 12.91 0 0 0 16.04 3Zm0 23.7h-.01c-1.96 0-3.88-.53-5.56-1.54l-.4-.24-3.96 1.04 1.06-3.86-.26-.4a10.7 10.7 0 0 1-1.64-5.71C5.27 10.05 10.08 5.24 16.04 5.24c2.89 0 5.6 1.13 7.64 3.17a10.72 10.72 0 0 1 3.16 7.63c0 5.96-4.85 10.66-10.8 10.66Zm5.92-7.99c-.32-.16-1.9-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.27-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.6-1.9-1.79-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.21-.32.32-.54.1-.21.05-.4-.03-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55l-.62-.01c-.22 0-.57.08-.86.4-.3.32-1.13 1.1-1.13 2.68s1.16 3.11 1.32 3.33c.16.21 2.28 3.48 5.53 4.88.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.78 2.17-1.53.27-.75.27-1.4.19-1.53-.08-.13-.29-.21-.62-.38Z"/>
+    </svg>
+</a>
 
 </body>
 </html>

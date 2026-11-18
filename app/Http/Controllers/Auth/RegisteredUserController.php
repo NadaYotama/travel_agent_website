@@ -31,13 +31,14 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'phone'    => ['nullable', 'string', 'max:20'],
+            'phone'    => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
             'name.required'      => 'Nama lengkap wajib diisi.',
             'email.required'     => 'Alamat email wajib diisi.',
             'email.email'        => 'Format email tidak valid.',
             'email.unique'       => 'Email ini sudah terdaftar.',
+            'phone.regex'        => 'Nomor telepon hanya boleh berisi angka.',
             'password.required'  => 'Kata sandi wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'password.min'       => 'Kata sandi minimal 8 karakter.',

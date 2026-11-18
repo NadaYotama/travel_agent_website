@@ -33,6 +33,28 @@ php artisan serve
 sudah disimpan dan dilacak di Git pada `storage/app/public`, sehingga setelah
 clone perintah ini membuatnya dapat diakses lewat `/storage/...`.
 
+## Email reset password
+
+Fitur **Lupa password?** mengirim tautan reset ke alamat email akun melalui
+SMTP. Untuk menggunakan Gmail, atur nilai berikut di `.env`:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=alamat-gmail-anda@gmail.com
+MAIL_PASSWORD=app-password-google
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=alamat-gmail-anda@gmail.com
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+`MAIL_PASSWORD` harus berupa **Google App Password**, bukan password login Gmail.
+App Password tersedia setelah Verifikasi 2 Langkah diaktifkan pada akun Google.
+Jangan simpan kredensial Gmail ke Git. Pastikan juga `APP_URL` di `.env`
+mengarah ke alamat aplikasi yang dapat dibuka pengguna. Setelah mengubah `.env`,
+jalankan `php artisan config:clear`.
+
 ## Cara foto ditangani
 
 Seluruh berkas unggahan (foto destinasi, foto paket, avatar, bukti pembayaran)

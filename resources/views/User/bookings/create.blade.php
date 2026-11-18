@@ -56,12 +56,12 @@
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
                                         Nomor identitas
-                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" maxlength="30"
+                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" maxlength="30" inputmode="numeric" pattern="[0-9]*"
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
                                         Nomor telepon
-                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" maxlength="20" autocomplete="tel"
+                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*"
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                 </div>
@@ -150,11 +150,11 @@
             </label>
             <label class="block text-sm font-medium text-slate-700">
                 Nomor identitas
-                <input type="text" data-field="id_number" maxlength="30" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                <input type="text" data-field="id_number" maxlength="30" inputmode="numeric" pattern="[0-9]*" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
             <label class="block text-sm font-medium text-slate-700">
                 Nomor telepon
-                <input type="tel" data-field="phone" maxlength="20" autocomplete="tel" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                <input type="tel" data-field="phone" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
         </div>
     </fieldset>
@@ -212,6 +212,12 @@
             participants.append(template.content.cloneNode(true));
             updateParticipants();
             participants.lastElementChild.querySelector('input').focus();
+        });
+
+        participants.addEventListener('input', (event) => {
+            if (event.target.matches('[data-field="phone"], [data-field="id_number"]')) {
+                event.target.value = event.target.value.replace(/[^0-9]/g, '');
+            }
         });
 
         participants.addEventListener('click', (event) => {
