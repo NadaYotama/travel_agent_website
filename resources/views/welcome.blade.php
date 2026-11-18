@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'Terra Travel') }} - Paket Wisata & Perjalanan</title>
     <meta name="description" content="Pesan paket wisata domestik dan internasional dengan itinerary jelas, harga transparan, dan pendamping perjalanan berpengalaman.">
+    @include('layouts.partials.favicon')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -12,7 +12,7 @@ class StoreBookingRequestTest extends TestCase
     {
         $request = new StoreBookingRequest;
         $validator = Validator::make(
-            ['participants' => [['name' => 'Test Participant', 'phone' => '+62abc-123']]],
+            ['participants' => [['name' => 'Test Participant', 'id_number' => '123456', 'phone' => '+62abc-123']]],
             $request->rules(),
             $request->messages(),
             $request->attributes()
@@ -29,7 +29,7 @@ class StoreBookingRequestTest extends TestCase
     {
         $request = new StoreBookingRequest;
         $validator = Validator::make(
-            ['participants' => [['name' => 'Test Participant', 'phone' => '08123456789']]],
+            ['participants' => [['name' => 'Test Participant', 'id_number' => '123456', 'phone' => '08123456789']]],
             $request->rules(),
             $request->messages(),
             $request->attributes()
@@ -42,7 +42,7 @@ class StoreBookingRequestTest extends TestCase
     {
         $request = new StoreBookingRequest;
         $validator = Validator::make(
-            ['participants' => [['name' => 'Test Participant', 'id_number' => 'ID-ABC123']]],
+            ['participants' => [['name' => 'Test Participant', 'id_number' => 'ID-ABC123', 'phone' => '08123456789']]],
             $request->rules(),
             $request->messages(),
             $request->attributes()
@@ -59,12 +59,33 @@ class StoreBookingRequestTest extends TestCase
     {
         $request = new StoreBookingRequest;
         $validator = Validator::make(
-            ['participants' => [['name' => 'Test Participant', 'id_number' => '123456789012']]],
+            ['participants' => [['name' => 'Test Participant', 'id_number' => '123456789012', 'phone' => '08123456789']]],
             $request->rules(),
             $request->messages(),
             $request->attributes()
         );
 
         $this->assertFalse($validator->fails());
+    }
+
+    public function test_booking_requires_name_id_number_and_phone_for_each_participant(): void
+    {
+        $request = new StoreBookingRequest;
+        $validator = Validator::make(
+            ['participants' => [['name' => 'Test Participant']]],
+            $request->rules(),
+            $request->messages(),
+            $request->attributes()
+        );
+
+        $this->assertTrue($validator->fails());
+        $this->assertSame(
+            'Nomor identitas setiap peserta wajib diisi.',
+            $validator->errors()->first('participants.0.id_number')
+        );
+        $this->assertSame(
+            'Nomor telepon setiap peserta wajib diisi.',
+            $validator->errors()->first('participants.0.phone')
+        );
     }
 }

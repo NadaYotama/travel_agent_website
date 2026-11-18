@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.partials.favicon')
     <title>Atur Ulang Password - {{ config('app.name', 'Nusa Jelajah') }}</title>
     <link href="{{ asset('backend/matrix-admin-master/dist/css/style.min.css') }}" rel="stylesheet">
     <style>

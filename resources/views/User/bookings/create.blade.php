@@ -13,6 +13,8 @@
             <h1 class="font-display text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">Data pemesanan</h1>
             <p class="mt-2 text-sm text-slate-600">Lengkapi data setiap peserta untuk melanjutkan pemesanan.</p>
 
+            <div id="booking-validation-alert" class="mt-5 hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert" aria-live="assertive"></div>
+
             @if ($errors->any())
                 <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
                     <p class="font-semibold">Periksa kembali data pemesanan:</p>
@@ -55,13 +57,13 @@
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
-                                        Nomor identitas
-                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" maxlength="30" inputmode="numeric" pattern="[0-9]*"
+                                        Nomor identitas <span class="text-red-600">*</span>
+                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" maxlength="30" inputmode="numeric" pattern="[0-9]*" required
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
-                                        Nomor telepon
-                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*"
+                                        Nomor telepon <span class="text-red-600">*</span>
+                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                 </div>
@@ -149,12 +151,12 @@
                 <input type="text" data-field="name" required maxlength="255" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
             <label class="block text-sm font-medium text-slate-700">
-                Nomor identitas
-                <input type="text" data-field="id_number" maxlength="30" inputmode="numeric" pattern="[0-9]*" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                Nomor identitas <span class="text-red-600">*</span>
+                <input type="text" data-field="id_number" maxlength="30" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
             <label class="block text-sm font-medium text-slate-700">
-                Nomor telepon
-                <input type="tel" data-field="phone" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                Nomor telepon <span class="text-red-600">*</span>
+                <input type="tel" data-field="phone" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
         </div>
     </fieldset>
@@ -168,7 +170,21 @@
         const template = document.getElementById('participant-template');
         const promoSelect = document.getElementById('promo-code');
         const priceSummary = document.getElementById('price-summary');
+        const form = document.getElementById('booking-form');
+        const validationAlert = document.getElementById('booking-validation-alert');
         const maximum = 20;
+
+        form.addEventListener('invalid', () => {
+            validationAlert.textContent = 'Nama lengkap, nomor identitas, dan nomor telepon wajib diisi untuk setiap peserta.';
+            validationAlert.classList.remove('hidden');
+        }, true);
+
+        form.addEventListener('input', () => {
+            if (!form.querySelector(':invalid')) {
+                validationAlert.textContent = '';
+                validationAlert.classList.add('hidden');
+            }
+        });
 
         const formatRupiah = (amount) => `Rp ${Math.round(amount).toLocaleString('id-ID')}`;
 

@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('backend/matrix-admin-master/assets/images/favicon.png') }}">
+    @include('layouts.partials.favicon')
     <title>@yield('title', 'Dashboard Manager') - {{ config('app.name', 'Matrix Admin') }}</title>
     <!-- Custom CSS -->
     <link href="{{ asset('backend/matrix-admin-master/assets/libs/flot/css/float-chart.css') }}" rel="stylesheet">
