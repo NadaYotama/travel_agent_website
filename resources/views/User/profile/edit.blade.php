@@ -8,8 +8,51 @@
 @section('title', 'Pengaturan Profil - ' . config('app.name', 'Terra Travel'))
 @section('header', 'Profil Akun')
 
+@if (in_array(auth()->user()->role->value, ['admin', 'manager', 'tourguide'], true))
+@push('styles')
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet">
+@vite(['resources/css/app.css'])
+<style>
+    #profile-settings-page svg[class~="h-3.5"] {
+        width: .875rem;
+        height: .875rem;
+    }
+
+    #profile-settings-page svg[class~="h-4"] {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    #profile-settings-page svg[class~="h-5"] {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    #profile-settings-page .profile-hero {
+        border: 1px solid rgba(255, 255, 255, .18);
+        box-shadow: 0 20px 45px rgba(13, 43, 58, .16);
+    }
+
+    #profile-settings-page .profile-panel {
+        min-width: 0;
+        border-radius: 1.5rem;
+    }
+
+    @media (max-width: 639px) {
+        #profile-settings-page .profile-hero {
+            border-radius: 1.5rem;
+        }
+    }
+</style>
+@endpush
+@push('scripts')
+@vite(['resources/js/app.js'])
+@endpush
+@endif
+
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-[#f3f8f8] to-[#eaf4f5] py-6 sm:py-9 lg:py-12">
+<div id="profile-settings-page" class="min-h-screen bg-gradient-to-br from-slate-50 via-[#f3f8f8] to-[#eaf4f5] py-6 sm:py-9 lg:py-12">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {{-- Toast / Notification Alert --}}
@@ -56,7 +99,7 @@
         @endif
 
         {{-- Header Banner --}}
-        <div class="relative mb-7 overflow-hidden rounded-[2rem] bg-[#0d2b3a] bg-gradient-to-br from-[var(--ink)] via-[#103a4e] to-[var(--lagoon)] p-6 text-white shadow-xl shadow-slate-900/10 sm:mb-8 sm:p-9" style="background: linear-gradient(125deg, #0d2b3a 0%, #103a4e 52%, #137b8b 100%);">
+        <div class="profile-hero relative mb-7 overflow-hidden rounded-[2rem] bg-[#0d2b3a] bg-gradient-to-br from-[var(--ink)] via-[#103a4e] to-[var(--lagoon)] p-6 text-white shadow-xl shadow-slate-900/10 sm:mb-8 sm:p-9" style="background: linear-gradient(125deg, #0d2b3a 0%, #103a4e 52%, #137b8b 100%);">
             <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/5 blur-2xl"></div>
             <div class="pointer-events-none absolute -bottom-16 right-32 h-56 w-56 rounded-full bg-[var(--sun)]/10 blur-3xl"></div>
 
@@ -119,12 +162,12 @@
                     this.avatarPreview = URL.createObjectURL(file);
                 }
             }
-        }" class="space-y-6">
+        }" class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
 
             {{-- Profile settings navigation --}}
-            <aside class="space-y-4">
+            <aside class="space-y-4 lg:sticky lg:top-6">
                     <div class="rounded-3xl border border-white/80 bg-white/80 p-2 shadow-sm shadow-slate-900/5 backdrop-blur sm:p-3">
-                        <nav class="grid gap-2 sm:grid-cols-3" aria-label="Pengaturan profil">
+                        <nav class="grid gap-2" aria-label="Pengaturan profil">
                             {{-- Tab 1: Info Profil --}}
                             <button type="button"
                                 @click="activeTab = 'profile'; window.location.hash = 'profile'"
@@ -216,7 +259,7 @@
             <main class="min-w-0">
 
                 {{-- PANEL 1: DATA PRIBADI --}}
-                <div x-show="activeTab === 'profile'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="rounded-3xl border border-white bg-white/95 p-5 shadow-xl shadow-slate-900/5 sm:p-8">
+                <div x-show="activeTab === 'profile'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="profile-panel rounded-3xl border border-white bg-white/95 p-5 shadow-xl shadow-slate-900/5 sm:p-8">
                     <div class="border-b border-slate-100 pb-5">
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--foam)] text-[var(--lagoon)]">
@@ -353,7 +396,7 @@
                 </div>
 
                 {{-- PANEL 2: KEAMANAN & GANTI KATA SANDI --}}
-                <div x-show="activeTab === 'security'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+                <div x-show="activeTab === 'security'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="profile-panel rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
                     <div class="border-b border-slate-100 pb-5">
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--foam)] text-[var(--lagoon)]">
@@ -472,7 +515,7 @@
                 </div>
 
                 {{-- PANEL 3: DANGER ZONE (HAPUS AKUN) --}}
-                <div x-show="activeTab === 'danger'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
+                <div x-show="activeTab === 'danger'" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="profile-panel rounded-3xl border border-rose-200 bg-white p-6 shadow-sm sm:p-8">
                     <div class="border-b border-rose-100 pb-5">
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">

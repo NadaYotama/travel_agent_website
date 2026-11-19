@@ -123,6 +123,91 @@
             box-shadow: 0 0 0 3px rgba(19, 123, 139, .12);
         }
 
+        .login-page .captcha-field {
+            margin: 4px 0 18px;
+        }
+
+        .login-page .captcha-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #53666d;
+            font-size: 13px;
+            font-weight: 650;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .login-page .captcha-challenge-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .login-page .captcha-challenge {
+            display: flex;
+            min-height: 50px;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dce7e9;
+            border-radius: 11px;
+            color: var(--login-teal);
+            background: #f0f7f7;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .12em;
+        }
+
+        .login-page .captcha-refresh {
+            display: flex;
+            width: 50px;
+            min-width: 50px;
+            min-height: 50px;
+            flex: 0 0 50px;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid #dce7e9;
+            border-radius: 11px;
+            color: var(--login-teal);
+            background: #fff;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .login-page .captcha-refresh svg {
+            display: block;
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 2;
+        }
+
+        .login-page .captcha-refresh:hover {
+            border-color: #9bc9cd;
+            background: #f1f9f9;
+        }
+
+        .login-page .captcha-refresh:focus-visible {
+            outline: 3px solid rgba(19, 123, 139, .25);
+            outline-offset: 2px;
+        }
+
+        .login-page .captcha-refresh:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+
+        .login-page .captcha-input {
+            width: 100%;
+            border-radius: 11px;
+            text-align: center;
+        }
+
         .login-page .form-control::placeholder {
             color: #96a5aa;
         }
@@ -296,6 +381,28 @@
                                     <input type="password" name="password" class="form-control form-control-lg @error('password') is-invalid @enderror" placeholder="Password" aria-label="Password" aria-describedby="basic-addon2" required autocomplete="current-password">
                                 </div>
 
+                                <div class="captcha-field">
+                                    <label class="captcha-label" for="login-captcha">Kode keamanan</label>
+                                    <div class="captcha-challenge-row">
+                                        <div class="captcha-challenge" id="login-captcha-challenge" aria-live="polite">
+                                            {{ $captcha['first'] }} + {{ $captcha['second'] }} = ?
+                                        </div>
+                                        <button class="captcha-refresh" type="button" id="refresh-login-captcha"
+                                            data-url="{{ route('login.captcha.refresh') }}" aria-label="Muat soal baru">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M20 11a8 8 0 0 0-14.9-4L3 10m0-6v6h6M4 13a8 8 0 0 0 14.9 4L21 14m0 6v-6h-6"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <input type="number" name="captcha" id="login-captcha"
+                                        class="form-control form-control-lg captcha-input @error('captcha') is-invalid @enderror"
+                                        placeholder="Masukkan hasil pertambahan" min="2" max="18" step="1"
+                                        inputmode="numeric" autocomplete="off" required>
+                                    @error('captcha')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
                                 <div class="custom-control custom-checkbox mr-sm-2 mb-2">
                                     <input type="checkbox" name="remember" class="custom-control-input" id="customControlAutosizing">
                                     <label class="custom-control-label text-white" for="customControlAutosizing">Remember me</label>
@@ -344,6 +451,34 @@
     <script src="{{ asset('backend/matrix-admin-master/assets/libs/bootstrap/dist/js/bootstrap.min.js') }}"></script>
     <script>
         $('[data-toggle="tooltip"]').tooltip();
+
+        $('#refresh-login-captcha').on('click', function() {
+            var button = $(this);
+            button.prop('disabled', true);
+
+            fetch(button.data('url'), {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('CAPTCHA refresh failed');
+                    }
+
+                    return response.json();
+                })
+                .then(function(captcha) {
+                    $('#login-captcha-challenge').text(captcha.first + ' + ' + captcha.second + ' = ?');
+                    $('#login-captcha').val('');
+                })
+                .catch(function() {
+                    $('#login-captcha-challenge').text('Gagal memuat kode keamanan');
+                })
+                .then(function() {
+                    button.prop('disabled', false);
+                });
+        });
 
         $('.btn-demo').on('click', function() {
             var email = $(this).data('email');

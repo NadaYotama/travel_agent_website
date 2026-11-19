@@ -3,6 +3,17 @@
 @section('title', 'Dashboard')
 @section('header', 'Dashboard Utama')
 
+@push('styles')
+<style>
+    .admin-stat-icon {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 1.75rem;
+        line-height: 1;
+    }
+</style>
+@endpush
+
 @section('content')
 <!-- Sales Cards / Widget Angka Matrix Admin -->
 <div class="row">
@@ -10,7 +21,7 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover">
             <div class="box bg-cyan text-center">
-                <h1 class="font-light text-white"><i class="mdi mdi-account-multiple"></i></h1>
+                <div class="admin-stat-icon"><i class="mdi mdi-account-multiple"></i></div>
                 <h3 class="text-white m-b-0">{{ $stats['customers'] ?? 0 }}</h3>
                 <h6 class="text-white">Total Pelanggan</h6>
             </div>
@@ -20,7 +31,7 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover">
             <div class="box bg-success text-center">
-                <h1 class="font-light text-white"><i class="mdi mdi-airplane-takeoff"></i></h1>
+                <div class="admin-stat-icon"><i class="mdi mdi-airplane-takeoff"></i></div>
                 <h3 class="text-white m-b-0">{{ $stats['packages'] ?? 0 }}</h3>
                 <h6 class="text-white">Paket Wisata Aktif</h6>
             </div>
@@ -30,7 +41,7 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover">
             <div class="box bg-warning text-center">
-                <h1 class="font-light text-white"><i class="mdi mdi-receipt"></i></h1>
+                <div class="admin-stat-icon"><i class="mdi mdi-receipt"></i></div>
                 <h3 class="text-white m-b-0">{{ $stats['bookings'] ?? 0 }}</h3>
                 <h6 class="text-white">Total Pesanan</h6>
             </div>
@@ -40,7 +51,7 @@
     <div class="col-md-6 col-lg-3">
         <div class="card card-hover">
             <div class="box bg-danger text-center">
-                <h1 class="font-light text-white"><i class="mdi mdi-currency-usd"></i></h1>
+                <div class="admin-stat-icon"><i class="mdi mdi-currency-usd"></i></div>
                 <h4 class="text-white m-b-0">Rp {{ number_format($stats['revenue'] ?? 0, 0, ',', '.') }}</h4>
                 <h6 class="text-white">Pendapatan Bersih</h6>
                 <small class="d-block text-white">

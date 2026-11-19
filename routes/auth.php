@@ -10,6 +10,8 @@ Route::middleware('guest')->group(function () {
     Route::post('register', [RegisteredUserController::class, 'store']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::get('login/captcha', [AuthenticatedSessionController::class, 'refreshCaptcha'])
+        ->name('login.captcha.refresh');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('forgot-password', [PasswordResetController::class, 'create'])

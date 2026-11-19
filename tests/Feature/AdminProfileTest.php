@@ -24,6 +24,8 @@ class AdminProfileTest extends TestCase
             ->assertSee(route('admin.dashboard'))
             ->assertSee(route('profile.update'))
             ->assertSee(route('profile.password'))
-            ->assertSee(route('profile.destroy'));
+            ->assertSee(route('profile.destroy'))
+            ->assertSee('#profile-settings-page svg[class~="h-5"]', false)
+            ->assertSee('height: 1.25rem;', false);
     }
 }
