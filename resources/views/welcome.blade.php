@@ -246,7 +246,7 @@
         @foreach ([
             ['Pilih paket', 'Bandingkan harga, durasi, dan rencana perjalanan. Cek sisa kuota sebelum memesan.'],
             ['Isi data peserta', 'Masukkan nama dan nomor identitas tiap peserta, lalu pakai kode promo bila ada.'],
-            ['Bayar', 'Transfer manual atau pembayaran online. Status pesanan berubah otomatis setelah terbayar.'],
+            ['Bayar', 'Pembayaran online. Status pesanan berubah otomatis setelah terbayar.'],
             ['Terima konfirmasi', 'Agen memverifikasi pesanan dan mengirim e-voucher serta invoice ke email Anda.'],
         ] as $n => [$title, $desc])
             <li>
@@ -350,14 +350,14 @@
             <p class="font-display font-bold">Hubungi kami</p>
             <ul class="mt-3 space-y-2 text-sm text-slate-600">
                 <li>info@Terra-Travel.id</li>
-                <li>+62 821-2360-9077</li>
+                <li>+62 881-0247-86662</li>
             </ul>
         </div>
     </div>
     <p class="border-t border-slate-200 py-5 text-center text-xs text-slate-500">&copy; {{ date('Y') }} {{ config('app.name', 'Nusa Jelajah') }}. Seluruh hak dilindungi.</p>
 </footer>
 
-<a href="https://wa.me/+6282123609077?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20paket%20wisata."
+<a href="https://wa.me/+62881024786662?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20paket%20wisata."
    target="_blank"
    rel="noopener noreferrer"
    aria-label="Hubungi kami melalui WhatsApp"

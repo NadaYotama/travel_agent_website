@@ -36,6 +36,10 @@
                 <dt class="text-sm text-slate-500">Tanggal dibuat</dt>
                 <dd class="mt-1 font-semibold text-slate-800">{{ $booking->created_at->format('d M Y, H:i') }}</dd>
             </div>
+            <div class="sm:col-span-2">
+                <dt class="text-sm text-slate-500">Alamat penjemputan</dt>
+                <dd class="mt-1 whitespace-pre-line font-semibold text-slate-800">{{ $booking->pickup_address ?: '-' }}</dd>
+            </div>
         </dl>
 
         <h2 class="mt-6 font-display text-lg font-bold text-slate-800">Peserta</h2>
@@ -59,9 +63,11 @@
                 <div class="text-sm sm:text-right">
                     <p class="text-slate-500">Tanggal invoice</p>
                     <p class="mt-1 font-semibold text-slate-800">{{ $booking->created_at->format('d M Y') }}</p>
-                    <a href="{{ route('user.bookings.invoice', $booking->code) }}" class="mt-3 inline-flex items-center justify-center rounded-lg border border-[var(--lagoon)] px-3 py-2 text-xs font-bold text-[var(--lagoon)] transition hover:bg-teal-50">
-                        Unduh invoice PDF
-                    </a>
+                    @if ($verifiedPayments->isNotEmpty())
+                        <a href="{{ route('user.bookings.invoice', $booking->code) }}" class="mt-3 inline-flex items-center justify-center rounded-lg border border-[var(--lagoon)] px-3 py-2 text-xs font-bold text-[var(--lagoon)] transition hover:bg-teal-50">
+                            Unduh invoice PDF
+                        </a>
+                    @endif
                 </div>
             </div>
 

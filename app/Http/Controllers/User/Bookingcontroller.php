@@ -120,6 +120,10 @@ class BookingController extends Controller
     public function invoice(Booking $booking)
     {
         $this->authorize('view', $booking);
+        abort_unless(
+            $booking->payments()->where('status', PaymentStatus::VERIFIED->value)->exists(),
+            403
+        );
 
         $booking->load(['user:id,name,email', 'tourPackage.destination', 'payments', 'promo']);
 

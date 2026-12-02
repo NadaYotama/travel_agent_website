@@ -28,6 +28,7 @@ class Booking extends Model
         'tax_rate',
         'status',
         'notes',
+        'pickup_address',
     ];
 
     protected $casts = [

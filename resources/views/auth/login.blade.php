@@ -32,9 +32,6 @@
             position: relative;
             overflow: hidden;
             padding: 32px 20px;
-            background:
-                linear-gradient(120deg, rgba(8, 39, 48, .64), rgba(8, 39, 48, .16)),
-                url("{{ asset('images/Homepantai.jpg') }}") center / cover no-repeat;
         }
 
         .login-page .auth-wrapper::before {

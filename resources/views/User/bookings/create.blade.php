@@ -53,17 +53,17 @@
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <label class="block text-sm font-medium text-slate-700 sm:col-span-2">
                                         Nama lengkap <span class="text-red-600">*</span>
-                                        <input type="text" data-field="name" name="participants[{{ $index }}][name]" value="{{ $participant['name'] ?? '' }}" required maxlength="255" autocomplete="name"
+                                        <input type="text" data-field="name" name="participants[{{ $index }}][name]" value="{{ $participant['name'] ?? '' }}" required maxlength="50" autocomplete="name"
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
                                         Nomor identitas <span class="text-red-600">*</span>
-                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" maxlength="30" inputmode="numeric" pattern="[0-9]*" required
+                                        <input type="text" data-field="id_number" name="participants[{{ $index }}][id_number]" value="{{ $participant['id_number'] ?? '' }}" minlength="16" maxlength="16" placeholder="16 digit angka" inputmode="numeric" pattern="[0-9]*" required
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                     <label class="block text-sm font-medium text-slate-700">
                                         Nomor telepon <span class="text-red-600">*</span>
-                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required
+                                        <input type="tel" data-field="phone" name="participants[{{ $index }}][phone]" value="{{ $participant['phone'] ?? '' }}" minlength="11" maxlength="13" placeholder="11-13 digit angka" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required
                                                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
                                     </label>
                                 </div>
@@ -90,9 +90,11 @@
                     @endif
                 </label>
 
-                <label class="block text-sm font-medium text-slate-700">
-                    Catatan untuk agen <span class="font-normal text-slate-500">(opsional)</span>
-                    <textarea name="notes" rows="4" maxlength="1000" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">{{ old('notes') }}</textarea>
+                <label for="pickup-address" class="block text-sm font-medium text-slate-700">
+                    Alamat penjemputan <span class="text-red-600">*</span>
+                    <textarea id="pickup-address" name="pickup_address" rows="3" maxlength="100" required
+                              placeholder="Masukkan alamat lengkap dan patokan lokasi penjemputan"
+                              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">{{ old('pickup_address') }}</textarea>
                 </label>
 
                 <button type="submit" class="flex w-full items-center justify-center rounded-xl bg-[var(--lagoon)] px-6 py-3.5 font-bold text-white shadow-md transition hover:bg-[var(--lagoon-dark)]">
@@ -152,11 +154,11 @@
             </label>
             <label class="block text-sm font-medium text-slate-700">
                 Nomor identitas <span class="text-red-600">*</span>
-                <input type="text" data-field="id_number" maxlength="30" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                <input type="text" data-field="id_number" minlength="16" maxlength="16" placeholder="16 digit angka" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
             <label class="block text-sm font-medium text-slate-700">
                 Nomor telepon <span class="text-red-600">*</span>
-                <input type="tel" data-field="phone" maxlength="20" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
+                <input type="tel" data-field="phone" minlength="11" maxlength="13" placeholder="11-13 digit angka" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" required class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-[var(--lagoon)] focus:outline-none focus:ring-2 focus:ring-teal-100">
             </label>
         </div>
     </fieldset>
@@ -175,7 +177,7 @@
         const maximum = 20;
 
         form.addEventListener('invalid', () => {
-            validationAlert.textContent = 'Nama lengkap, nomor identitas, dan nomor telepon wajib diisi untuk setiap peserta.';
+            validationAlert.textContent = 'Alamat penjemputan serta nama lengkap, nomor identitas, dan nomor telepon setiap peserta wajib diisi.';
             validationAlert.classList.remove('hidden');
         }, true);
 

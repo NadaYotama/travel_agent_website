@@ -32,9 +32,6 @@
             position: relative;
             overflow: hidden;
             padding: 32px 20px;
-            background:
-                linear-gradient(120deg, rgba(8, 39, 48, .64), rgba(8, 39, 48, .16)),
-                url("{{ asset('images/Homepantai.jpg') }}") center / cover no-repeat;
         }
 
         .register-page .auth-wrapper::before {
@@ -242,7 +239,7 @@
                                     <div class="input-group-prepend">
                                         <span class="input-group-text" id="basic-addon3"><i class="fa fa-phone"></i></span>
                                     </div>
-                                    <input type="text" name="phone" value="{{ old('phone') }}" class="form-control form-control-lg @error('phone') is-invalid @enderror" placeholder="Nomor Telepon / WhatsApp" aria-label="Phone" aria-describedby="basic-addon3" inputmode="numeric" pattern="[0-9]*" maxlength="20" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                    <input type="text" name="phone" value="{{ old('phone') }}" class="form-control form-control-lg @error('phone') is-invalid @enderror" placeholder="Nomor Telepon / WhatsApp" aria-label="Phone" aria-describedby="basic-addon3" inputmode="numeric" pattern="[0-9]*" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                                     @error('phone')
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
                                     @enderror

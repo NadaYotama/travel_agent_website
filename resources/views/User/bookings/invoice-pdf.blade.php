@@ -6,6 +6,8 @@
     <style>
         @page { margin: 36px; }
         body { color: #1e293b; font-family: DejaVu Sans, sans-serif; font-size: 12px; }
+        .paid-watermark { color: #16a34a; font-size: 88px; font-weight: bold; left: 18%; opacity: .12; position: fixed; top: 40%; transform: rotate(-35deg); z-index: 0; }
+        .invoice-content { position: relative; z-index: 1; }
         .header { border-bottom: 2px solid #137b8b; margin-bottom: 24px; padding-bottom: 16px; }
         .brand { color: #137b8b; font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
         h1 { font-size: 24px; margin: 8px 0 4px; }
@@ -27,6 +29,10 @@
     </style>
 </head>
 <body>
+    @if ($paidTotal > 0 && $remainingTotal <= 0)
+        <div class="paid-watermark">LUNAS</div>
+    @endif
+    <div class="invoice-content">
     <div class="header">
         <div class="brand">{{ config('app.name', 'Terra Travel') }}</div>
         <h1>Invoice Pesanan</h1>
@@ -52,6 +58,12 @@
                         @endif
                     @endif
                 </span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <span class="label">Alamat penjemputan</span>
+                <strong>{{ $booking->pickup_address ?: '-' }}</strong>
             </td>
         </tr>
     </table>
@@ -125,5 +137,6 @@
     @endif
 
     <div class="footer">Invoice ini diterbitkan secara elektronik oleh {{ config('app.name', 'Terra Travel') }}.</div>
+    </div>
 </body>
 </html>

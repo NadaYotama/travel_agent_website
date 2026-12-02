@@ -200,10 +200,10 @@
                     </li>
                 </ul>
 
-                @if($booking->notes)
+                @if($booking->pickup_address)
                     <div class="m-t-20 p-3 bg-light rounded">
-                        <strong class="font-12 text-muted d-block mb-1">Catatan Khusus Customer:</strong>
-                        <p class="font-13 mb-0 text-dark">{{ $booking->notes }}</p>
+                        <strong class="font-12 text-muted d-block mb-1">Alamat Penjemputan Customer:</strong>
+                        <p class="font-13 mb-0 text-dark">{{ $booking->pickup_address }}</p>
                     </div>
                 @endif
             </div>

@@ -12,7 +12,7 @@
             min-height: 100vh;
             margin: 0;
             color: #12323b;
-            background: #f4f8f8 url("{{ asset('images/Homepantai.jpg') }}") center / cover no-repeat;
+            background: #f4f8f8 ;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 

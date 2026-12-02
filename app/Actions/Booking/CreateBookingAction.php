@@ -67,7 +67,7 @@ class CreateBookingAction
                 'total_participants' => $data['total_participants'],
                 ...$pricing,
                 'status'             => BookingStatus::PENDING,
-                'notes'              => $data['notes'] ?? null,
+                'pickup_address'     => $data['pickup_address'],
             ]);
 
             $booking->participants()->createMany($data['participants']);

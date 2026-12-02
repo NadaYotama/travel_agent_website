@@ -45,6 +45,13 @@
             </div>
         </div>
 
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title m-b-10">Alamat Penjemputan Customer</h4>
+                <p class="mb-0 text-dark">{{ $booking->pickup_address ?: '-' }}</p>
+            </div>
+        </div>
+
         <!-- Daftar Peserta -->
         <div class="card">
             <div class="card-body">
